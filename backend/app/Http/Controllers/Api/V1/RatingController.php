@@ -3,25 +3,20 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreRatingRequest;
 use App\Models\Guide;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
 class RatingController extends Controller
 {
-    public function store(Request $request, Guide $guide)
+    public function store(StoreRatingRequest $request, Guide $guide): JsonResponse
     {
-        $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
-        ]);
+        $validated = $request->validated();
 
         $rating = $guide->ratings()->updateOrCreate(
-            [
-                'user_id' => Auth::id(), // Clave para buscar
-            ],
-            [
-                'rating' => $request->rating, // Valor para actualizar/crear
-            ]
+            ['user_id' => Auth::id()],
+            ['rating' => $validated['rating']]
         );
 
         return response()->json($rating, 200);

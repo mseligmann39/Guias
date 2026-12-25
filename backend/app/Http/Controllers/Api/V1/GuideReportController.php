@@ -3,34 +3,17 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreGuideReportRequest;
+use App\Http\Resources\GuideReportResource;
 use App\Models\Guide;
 use App\Models\ReporteGuia;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\JsonResponse;
 
 class GuideReportController extends Controller
 {
-    /**
-     * Store a new guide report.
-     */
-    public function store(Request $request, Guide $guide)
+    public function store(StoreGuideReportRequest $request, Guide $guide): JsonResponse
     {
-        $rules = [
-            'razon' => ['required', Rule::in([
-                'contenido_inapropiado',
-                'guia_falsa',
-                'juego_equivocado',
-                'otro',
-            ])],
-            'detalle_opcional' => ['nullable', 'string', 'max:2000'],
-        ];
-
-        $data = $request->validate($rules);
-
-        // Si la razón es 'otro', detalle_opcional debe estar presente
-        if ($data['razon'] === 'otro' && empty($data['detalle_opcional'])) {
-            return response()->json(['message' => 'detalle_opcional es requerido cuando razon es "otro".'], 422);
-        }
+        $data = $request->validated();
 
         $reporte = ReporteGuia::create([
             'guide_id' => $guide->id,
@@ -40,6 +23,6 @@ class GuideReportController extends Controller
             'estado' => 'pendiente',
         ]);
 
-        return response()->json($reporte, 201);
+        return response()->json(new GuideReportResource($reporte), 201);
     }
 }

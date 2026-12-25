@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import Header from '../components/layout/Header';
 import api from '../context/api';
+import { getApiErrorMessage } from '@/lib/errors';
 
 const AVAILABLE_ICONS = [
   '👤', '👨', '👩', '🧑', '👶', '👦', '👧', '🧒', '👱', '👨‍🦰', '👩‍🦰',
@@ -13,7 +11,6 @@ const AVAILABLE_ICONS = [
 
 function EditProfilePage() {
   const { user, refreshUser } = useAuth();
-  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -24,23 +21,21 @@ function EditProfilePage() {
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
+    if (!user) return;
 
     setFormData(prev => ({
       ...prev,
       name: user.name,
-      email: user.email,
+      email: user.email ?? '',
       profileIcon: user.profileIcon || '👤',
     }));
-  }, [user, navigate]);
+  }, [user]);
 
   const requiresCurrentPassword = Boolean(
-    formData.password.trim() || (user && formData.email.trim() !== user.email)
+    formData.password.trim() || (user && formData.email.trim() !== (user.email ?? ''))
   );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,6 +57,7 @@ function EditProfilePage() {
     e.preventDefault();
     setError('');
     setSuccess('');
+    setIsSubmitting(true);
 
     try {
       const dataToSend: Record<string, string> = {
@@ -89,12 +85,9 @@ function EditProfilePage() {
       }));
       setSuccess('Perfil actualizado correctamente');
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        const apiMessage = (err.response?.data as { message?: string } | undefined)?.message;
-        setError(apiMessage || 'Error al actualizar el perfil');
-      } else {
-        setError('Error al actualizar el perfil');
-      }
+      setError(getApiErrorMessage(err, 'Error al actualizar el perfil'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -103,9 +96,7 @@ function EditProfilePage() {
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-[800px] my-8 mx-auto p-8 bg-[var(--color-background)] rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
+    <main className="max-w-[800px] my-8 mx-auto p-8 bg-[var(--color-background)] rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
         <h1 className="text-3xl font-bold text-[var(--color-text-primary)] mb-6">Editar Perfil</h1>
         {error && <div className="p-4 bg-red-900/30 border border-red-700 text-red-200 rounded mb-4">{error}</div>}
         {success && <div className="p-4 bg-green-900/30 border border-green-700 text-green-200 rounded mb-4">{success}</div>}
@@ -199,12 +190,15 @@ function EditProfilePage() {
             />
           </div>
 
-          <button type="submit" className="px-6 py-3 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-bold rounded hover:bg-opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]">
-            Guardar Cambios
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="px-6 py-3 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-bold rounded hover:opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)] disabled:opacity-50"
+          >
+            {isSubmitting ? 'Guardando...' : 'Guardar Cambios'}
           </button>
         </form>
       </main>
-    </>
   );
 }
 

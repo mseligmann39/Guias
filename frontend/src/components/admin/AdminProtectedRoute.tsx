@@ -1,13 +1,12 @@
-// frontend/src/components/admin/AdminProtectedRoute.tsx
 import React from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 const AdminProtectedRoute: React.FC = () => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
-    // Muestra un 'Cargando...' mientras se verifica el usuario
     return (
       <div className="flex justify-center items-center min-h-screen">
         Cargando...
@@ -15,13 +14,14 @@ const AdminProtectedRoute: React.FC = () => {
     );
   }
 
-  // Si terminó de cargar y el usuario existe Y es admin
-  if (user && user.is_admin) {
-    // 'Outlet' renderizará el componente de la ruta hija (ej: AdminDashboard)
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (user.is_admin) {
     return <Outlet />;
   }
 
-  // Si no está logueado o no es admin, redirige al inicio
   return <Navigate to="/" replace />;
 };
 

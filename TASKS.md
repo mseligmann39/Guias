@@ -16,8 +16,8 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 | Fase | Objetivo | Estado |
 | :--- | :--- | :--- |
-| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Completada en `fix/phase-1-stabilization` (pendiente de push y validación CI) |
-| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`, salvo `ISS-019` completada) | Siguiente |
+| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Auditada, corregida y fusionada en `master` *(CI remoto bloqueado por facturación de cuenta GitHub)* |
+| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`) | Auditada, corregida y fusionada en `master` (`ISS-020` y `ISS-021` pendientes de `npm` local o CI desbloqueado) |
 | **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Pendiente |
 | **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo |
 
@@ -175,27 +175,27 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 > **Meta:** Elevar el código de nivel académico a nivel profesional mantenible, testeado y con verificación automática en GitHub.
 
-### [ ] `ISS-012` — Introducir `FormRequest` y `Policy` en el Backend
+### [x] `ISS-012` — Introducir `FormRequest` y `Policy` en el Backend
 - **Prioridad:** `P2` | **Área:** `Backend` | **Dependencia:** Fase 1
 - **Alcance:**
   - Crear `GuidePolicy` (update/delete por autor o admin), `CommentPolicy` (delete por autor o admin).
   - Crear `FormRequest` dedicados: `StoreGuideRequest`, `UpdateGuideRequest`, `StoreGameRequest`, `UpdateGameRequest`, `UpdateProfileRequest`, `StoreCommentRequest`, `StoreRatingRequest`, `StoreGuideReportRequest`.
   - Simplificar los controladores eliminando validación inline y comprobaciones manuales de permisos repetidas.
 
-### [ ] `ISS-013` — Introducir `JsonResource` (API Resources) para contratos de respuesta estables
+### [x] `ISS-013` — Introducir `JsonResource` (API Resources) para contratos de respuesta estables
 - **Prioridad:** `P2` | **Área:** `Backend` | **Dependencia:** `ADR-003`
 - **Alcance:**
   - Crear `UserPublicResource` (nunca expone `email` ni `is_admin` en respuestas públicas), `UserPrivateResource`, `GameResource`, `CategoryResource`, `GuideResource`, `GuideSectionResource`, `CommentResource`, `GuideReportResource`.
   - Asegurar que los nombres de campos coincidan exactamente con `frontend/src/types/index.ts`.
 
-### [ ] `ISS-014` — Normalizar rutas API y eliminar código muerto en Backend
+### [x] `ISS-014` — Normalizar rutas API y eliminar código muerto en Backend
 - **Prioridad:** `P2` | **Área:** `Backend` | **Dependencia:** `ADR-002`
 - **Alcance:**
   - Unificar nomenclatura de rutas en inglés (`/guides/{guide}/reports`, `/admin/reports`), manteniendo alias temporales o actualizando frontend en el mismo PR.
   - Revisar métodos no enrutados en `V1/GameController` (`store`, `update`, `destroy`) y `V1/CategoryController`, eliminando código muerto o exponiéndolos solo donde corresponda (admin).
   - Revisar `Guide::fillable` (quitar columna obsoleta `'content'`).
 
-### [ ] `ISS-015` — Extraer capa de servicios, tipos unificados y componentes reutilizables en Frontend
+### [x] `ISS-015` — Extraer capa de servicios, tipos unificados y componentes reutilizables en Frontend
 - **Prioridad:** `P2` | **Área:** `Frontend` | **Dependencia:** `ISS-006`, `ISS-011`
 - **Alcance:**
   - Eliminar tipos duplicados en páginas (`HomePage`, `GameDetailPage`, `UserPublicProfile`, `CommentList`, `AdminReportDetail`, etc.) y centralizar en `frontend/src/types/`.
@@ -203,7 +203,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Eliminar componentes sin uso (`GameCard.tsx`, `HeroSection.tsx`, `GuidesSection.tsx`, `Footer.tsx` si no se integra, `pages/GuideList.tsx`) o integrarlos deliberadamente (ej. `Footer` en un `<AppLayout />`).
   - Limpiar todos los comentarios residuales de chat de IA y tipar todos los `catch (err: unknown)` sin `any`.
 
-### [ ] `ISS-016` — Añadir `<ProtectedRoute />`, página `404` y `<AppLayout />` consistente
+### [x] `ISS-016` — Añadir `<ProtectedRoute />`, página `404` y `<AppLayout />` consistente
 - **Prioridad:** `P2` | **Área:** `Frontend`
 - **Alcance:**
   - Crear `<ProtectedRoute />` para `/guides/create`, `/guides/edit/:guideId`, `/profile`, `/edit-profile` con redirección post-login (`location.state.from`).
@@ -211,13 +211,13 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Crear página `<NotFoundPage />` para ruta `*`.
   - Crear `<AppLayout />` con `<Header />` y `<Footer />` para evitar repetir `<Header />` en cada página.
 
-### [ ] `ISS-017` — Reemplazar `alert()`/`confirm()` por `react-hot-toast` y `<ConfirmModal />`
+### [x] `ISS-017` — Reemplazar `alert()`/`confirm()` por `react-hot-toast` y `<ConfirmModal />`
 - **Prioridad:** `P2` | **Área:** `Frontend`
 - **Alcance:**
   - Crear componente reutilizable `<ConfirmModal />` accesible (cierre con `Escape`, foco, botones claros).
   - Sustituir todos los `window.alert` y `window.confirm` en `AdminGameManagement`, `AdminGuideManagement`, `AdminUserManagement`, `AdminReportDetail`, `GuideListActions`, `CommentList`, etc.
 
-### [ ] `ISS-018` — Suite de tests de integración en Backend (PHPUnit)
+### [x] `ISS-018` — Suite de tests de integración en Backend (PHPUnit)
 - **Prioridad:** `P1` | **Área:** `Testing/CI` | **Dependencia:** Fase 1
 - **Alcance:**
   - Cubrir con `Feature` tests:
@@ -249,7 +249,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Migrar peticiones de lectura/mutación (`useGames`, `useGuide`, `useUserLists`, etc.) a `@tanstack/react-query`.
   - Eliminar estados `loading`/`error` repetitivos y recargas completas innecesarias (ej. al añadir un comentario o votar en `GuideDetailPage.tsx`).
 
-### [ ] `ISS-022` — Actualizar `Readme.md` y documentación de despliegue/desarrollo
+### [x] `ISS-022` — Actualizar `Readme.md` y documentación de despliegue/desarrollo
 - **Prioridad:** `P2` | **Área:** `Docs` | **Dependencia:** Fase 1
 - **Alcance:**
   - Eliminar referencias obsoletas a `Logros`.
@@ -328,7 +328,14 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 > **Protocolo para agentes:** Cuando detectes una oportunidad de mejora (rendimiento, seguridad, UX, DX, SEO, código duplicado) que no encaje en la issue actual, añádela aquí o en la fase correspondiente con el siguiente ID correlativo (`ISS-033`, `ISS-034`...) incluyendo: **Prioridad**, **Área**, **Origen: `[IA]`**, **Justificación breve** y **Criterios de aceptación**.
 
-- *(Sin propuestas adicionales aún — se irá nutriendo al completar cada fase).*
+### [ ] `ISS-033` — Habilitar `typescript-eslint` sobre `.ts`/`.tsx` en `eslint.config.js`
+- **Prioridad:** `P2` | **Área:** `Testing/CI` | **Origen:** `[IA]`
+- **Archivos afectados:** `frontend/eslint.config.js`, `frontend/package.json`, `frontend/package-lock.json`
+- **Problema / Oportunidad:** `frontend/eslint.config.js` solo analiza `files: ['**/*.{js,jsx}']` y `typescript-eslint` no está instalado, por lo que `npm run lint` omite el 100% de `frontend/src/**/*.{ts,tsx}`.
+- **Criterios de aceptación:**
+  - Instalar `typescript-eslint` y actualizar `package-lock.json` cuando haya entorno `npm` disponible.
+  - Configurar `files: ['**/*.{ts,tsx}']` en `frontend/eslint.config.js` con las reglas recomendadas de React Hooks y TypeScript.
+  - Verificar que `npm run lint` pasa sin errores sobre todo `frontend/src/`.
 
 ---
 
@@ -348,4 +355,12 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 | `ISS-009` | Acceso seguro (`?? null`) a campos nullable en creación/edición de juegos | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`7941d2e`) |
 | `ISS-010` | Corrección de `down()` en migración `create_guide_users_table` (`guide_user`) | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`f6b23a3`) |
 | `ISS-011` | Tokens CSS faltantes, `@theme` Tailwind 4, contraste de botones y estilos `.prose-guide` | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`0df1853`) |
-| `ISS-019` | GitHub Actions CI (`ci.yml`) + suite de tests de regresión de Fase 1 | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` |
+| `ISS-019` | GitHub Actions CI (`ci.yml`) + suite de tests de regresión de Fase 1 | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`cea289f`) |
+| `ISS-012` | `FormRequest` (9 clases) y `Policy` (`GuidePolicy`, `CommentPolicy`) en Backend | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`525c33b`) |
+| `ISS-013` | `JsonResource` (8 recursos) para contratos JSON seguros sin fuga de emails | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`cc08be2`) |
+| `ISS-014` | Rutas de reportes en inglés (con alias retrocompatibles) y limpieza de código muerto backend | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`d27622a`) |
+| `ISS-015` | Tipos unificados, `<GuideSectionRenderer />`, `videoEmbed.ts` (YouTube/Shorts/Vimeo), `errors.ts` y limpieza de componentes muertos | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`e546703`) |
+| `ISS-016` | `<ProtectedRoute />`, `<AppLayout />`, `<Footer />`, `<NotFoundPage />` y guard de autoría en edición | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`5a3f147`) |
+| `ISS-017` | `<ConfirmModal />` accesible y reemplazo total de `window.alert`/`window.confirm` por `react-hot-toast` | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`3ca7fa9`) |
+| `ISS-018` | Suite de Feature tests backend (`GuideCrudAndPolicyTest`, `CommunityFeaturesTest`, `AdminAndReportsTest`) | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` |
+| `ISS-022` | Actualización completa de `Readme.md` eliminando referencias obsoletas | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` |

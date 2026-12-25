@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreGuideRequest;
+use App\Http\Requests\UpdateGuideRequest;
+use App\Http\Resources\GuideResource;
 use App\Models\Guide;
-use App\Models\GuideSection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class GuideController extends Controller
@@ -40,29 +43,24 @@ class GuideController extends Controller
             $query->orderByDesc('created_at');
         }
 
-        return $query->paginate(Guide::PER_PAGE);
+        $guides = $query->paginate(Guide::PER_PAGE)
+            ->through(fn (Guide $guide) => new GuideResource($guide));
+
+        return response()->json($guides);
     }
 
     /**
      * Almacena una nueva guía con secciones.
      */
-    public function store(Request $request)
+    public function store(StoreGuideRequest $request)
     {
-        $validatedData = $request->validate([
-            'title' => 'required|string|max:255|unique:guides,title',
-            'game_id' => 'required|exists:games,id',
-            'sections' => 'required|array|min:1',
-            'sections.*.order' => 'required|integer',
-            'sections.*.type' => 'required|in:text,image,video',
-            'sections.*.content' => 'nullable|string',
-            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
-        ]);
+        $validatedData = $request->validated();
 
         $guide = DB::transaction(function () use ($request, $validatedData) {
 
             $guide = Guide::create([
                 'title' => $validatedData['title'],
-                'slug' => Str::slug($validatedData['title']),
+                'slug' => $this->generateUniqueSlug($validatedData['title']),
                 'game_id' => $validatedData['game_id'],
                 'user_id' => Auth::id(),
             ]);
@@ -88,7 +86,7 @@ class GuideController extends Controller
             return $guide;
         });
 
-        return response()->json($guide->load('user', 'game', 'sections'), 201);
+        return response()->json(new GuideResource($guide->load('user', 'game', 'sections')), 201);
     }
 
     /**
@@ -124,35 +122,21 @@ class GuideController extends Controller
                 $user = Auth::guard('sanctum')->user();
                 $entry = $user->savedGuides()->where('guide_id', $guide->id)->first();
                 if ($entry) {
-                    $userListStatus['is_favorite'] = $entry->pivot->is_favorite;
+                    $userListStatus['is_favorite'] = (bool) $entry->pivot->is_favorite;
                     $userListStatus['progress_status'] = $entry->pivot->progress_status;
                 }
             }
 
-            $guideData = $guide->toArray();
-            $guideData['average_rating'] = $averageRating;
-            $guideData['rating_count'] = $ratingCount;
-            $guideData['user_rating'] = $userRating;
-            $guideData['list_status'] = $userListStatus;
+            $guide->setAttribute('average_rating', $averageRating);
+            $guide->setAttribute('rating_count', $ratingCount);
+            $guide->setAttribute('user_rating', $userRating);
+            $guide->setAttribute('list_status', $userListStatus);
 
-            return response()->json($guideData);
+            return response()->json(new GuideResource($guide));
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json(['message' => 'Guide not found'], 404);
         }
-    }
-
-    /**
-     * Muestra las guías del usuario autenticado.
-     */
-    public function userGuides()
-    {
-        $userId = Auth::id();
-        $guides = Guide::where('user_id', $userId)
-            ->with('game')
-            ->orderBy('created_at', 'desc')
-            ->get();
-        return response()->json($guides);
     }
 
     /**
@@ -162,30 +146,20 @@ class GuideController extends Controller
     {
         $guides = Guide::where('user_id', $userId)
             ->with('user', 'game')
+            ->withAvg('ratings', 'rating')
+            ->withCount('ratings')
             ->orderBy('created_at', 'desc')
             ->get();
-        return response()->json($guides);
+
+        return response()->json(GuideResource::collection($guides));
     }
 
     /**
      * Actualiza una guía.
      */
-    public function update(Request $request, Guide $guide)
+    public function update(UpdateGuideRequest $request, Guide $guide)
     {
-        if ($guide->user_id !== Auth::id()) {
-            return response()->json(['message' => 'No autorizado'], 403);
-        }
-
-        $validatedData = $request->validate([
-            'title' => 'required|string|max:255|unique:guides,title,' . $guide->id,
-            'game_id' => 'required|exists:games,id',
-            'sections' => 'required|array|min:1',
-            'sections.*.order' => 'required|integer',
-            'sections.*.type' => 'required|in:text,image,video',
-            'sections.*.content' => 'nullable|string',
-            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'sections.*.image_path' => 'nullable|string|max:500',
-        ]);
+        $validatedData = $request->validated();
 
         $existingImagePaths = $guide->sections()
             ->whereNotNull('image_path')
@@ -210,7 +184,7 @@ class GuideController extends Controller
         DB::transaction(function () use ($request, $guide, $validatedData, $existingImagePaths, $keptImagePaths) {
             $guide->update([
                 'title' => $validatedData['title'],
-                'slug' => Str::slug($validatedData['title']),
+                'slug' => $this->generateUniqueSlug($validatedData['title'], $guide->id),
                 'game_id' => $validatedData['game_id'],
             ]);
 
@@ -248,7 +222,7 @@ class GuideController extends Controller
             }
         });
 
-        return response()->json($guide->load('user', 'game', 'sections'));
+        return response()->json(new GuideResource($guide->load('user', 'game', 'sections')));
     }
 
     /**
@@ -256,9 +230,7 @@ class GuideController extends Controller
      */
     public function destroy(Guide $guide)
     {
-        if ($guide->user_id !== Auth::id()) {
-            return response()->json(['message' => 'No autorizado'], 403);
-        }
+        Gate::authorize('delete', $guide);
 
         foreach ($guide->sections as $section) {
             if ($section->image_path) {
@@ -280,12 +252,28 @@ class GuideController extends Controller
     {
         $limit = min(max((int) $request->input('limit', 5), 1), 20);
 
-        return Guide::query()
+        $guides = Guide::query()
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
             ->withCount('ratings')
             ->orderByDesc('ratings_avg_rating')
             ->take($limit)
             ->get();
+
+        return response()->json(GuideResource::collection($guides));
+    }
+
+    private function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($title) ?: 'guide';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (Guide::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
 }

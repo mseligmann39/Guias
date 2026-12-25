@@ -22,7 +22,7 @@ Este documento registra las decisiones arquitectónicas relevantes de **TGuias**
 ---
 
 ## ADR-002 — Idioma de código, endpoints API e interfaz de usuario
-- **Estado:** `Propuesta (Default IA)`
+- **Estado:** `Aceptada` (2026-12-25)
 - **Contexto:** La mayoría de rutas y modelos están en inglés (`games`, `guides`, `comments`, `ratings`), pero el módulo de reportes está en español (`ReporteGuia`, `reportes_guias`, `/guias/{guide}/reporte`, `/admin/reportes`).
 - **Decisión:**
   - **Código, modelos, rutas nuevas y tipos TypeScript:** siempre en **inglés**.
@@ -32,7 +32,7 @@ Este documento registra las decisiones arquitectónicas relevantes de **TGuias**
 ---
 
 ## ADR-003 — Contratos JSON explícitos con Laravel `JsonResource` y `FormRequest` + `Policy`
-- **Estado:** `Propuesta (Default IA)`
+- **Estado:** `Aceptada` (2026-12-25)
 - **Contexto:** Los controladores devuelven modelos Eloquent directamente (`return response()->json($guide)`), lo que provocó inconsistencias (`rating` vs `ratings_avg_rating` vs `average_rating`) y riesgo de filtrar campos sensibles en relaciones. Además, las reglas de validación y autorización están repetidas dentro de los controladores.
 - **Decisión:**
   - Toda respuesta API de dominio pasará por un `JsonResource` explícito (sin `data` wrapper doble cuando rompa paginación, o estandarizado consistentemente en frontend y backend).

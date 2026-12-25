@@ -3,29 +3,25 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Resources\UserPrivateResource;
+use App\Http\Resources\UserPublicResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
-    public function update(Request $request): JsonResponse
+    public function show(User $user): JsonResponse
     {
-        $user = Auth::user();
+        return response()->json(new UserPublicResource($user));
+    }
 
-        if (! $user) {
-            return response()->json(['message' => 'No autenticado'], 401);
-        }
-
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
-            'password' => 'nullable|string|min:8|confirmed',
-            'current_password' => 'nullable|string',
-            'profileIcon' => 'required|string|max:8',
-        ]);
+    public function update(UpdateProfileRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
 
         $isChangingPassword = ! empty($validated['password']);
         $isChangingEmail = $validated['email'] !== $user->email;
@@ -50,7 +46,7 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'Perfil actualizado correctamente',
-            'user' => $user,
+            'user' => new UserPrivateResource($user),
         ]);
     }
 }

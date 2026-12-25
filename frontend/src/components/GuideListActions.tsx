@@ -1,23 +1,14 @@
-// frontend/src/components/GuideListActions.tsx
-
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { postGuideListStatus } from '../context/api';
 import { useAuth } from '../context/AuthContext';
+import type { GuideListStatus } from '@/types';
 import ReporteModal from './ReporteModal';
 
-// --- Tipos ---
-// Definimos el tipo para el estado de la lista
-// (Puedes moverlo a un archivo 'types.ts' global si lo prefieres)
-export interface ListStatus {
-  is_favorite: boolean;
-  progress_status: 'todo' | 'completed' | null;
-}
-
-// Definimos las props que recibirá este componente
 interface GuideListActionsProps {
   guideId: string | number;
-  initialStatus?: ListStatus; // optional, may be undefined for anonymous viewers
-}         
+  initialStatus?: GuideListStatus;
+}
 
 function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
   const { user } = useAuth();
@@ -26,86 +17,71 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
   const [showReporteModal, setShowReporteModal] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  // Estado local para manejar la UI de forma optimista
-  const [status, setStatus] = useState<ListStatus>(() => initialStatus ?? { is_favorite: false, progress_status: null });
-  // Estado de carga para deshabilitar botones mientras se guarda
+  const [status, setStatus] = useState<GuideListStatus>(() => initialStatus ?? { is_favorite: false, progress_status: null });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Sincronizamos el estado si las props (desde el padre) cambian
   useEffect(() => {
     setStatus(initialStatus ?? { is_favorite: false, progress_status: null });
   }, [initialStatus]);
 
-  /**
-   * Handler genérico para actualizar el estado en la API.
-   * Utiliza "actualización optimista".
-   */
-  const handleUpdate = async (updateData: Partial<ListStatus>) => {
+  const handleUpdate = async (updateData: Partial<GuideListStatus>) => {
     if (!isAuthenticated) {
-      alert('Debes iniciar sesión para hacer esto');
+      toast.error('Debes iniciar sesión para hacer esto');
       return;
     }
 
-    const oldStatus = status; // Guardamos el estado anterior
+    const oldStatus = status;
     const newStatus = { ...status, ...updateData };
 
-    // 1. Actualización optimista (UI instantánea)
     setStatus(newStatus);
     setIsSubmitting(true);
 
     try {
-      // 2. Llamada a la API (usando la función de api.ts)
-      // Aseguramos que el tipo coincide con lo que espera tu función
       await postGuideListStatus(guideId, {
-          is_favorite: newStatus.is_favorite,
-          progress_status: newStatus.progress_status
+        is_favorite: newStatus.is_favorite,
+        progress_status: newStatus.progress_status,
       });
-      // ¡Éxito! La UI ya está actualizada.
-      
-    } catch (err) {
-      console.error("Error al actualizar la lista:", err);
-      // 3. Reversión (si la API falla)
-      alert('No se pudo guardar el cambio. Inténtalo de nuevo.');
-      setStatus(oldStatus); // Revertimos la UI
+    } catch {
+      toast.error('No se pudo guardar el cambio. Inténtalo de nuevo.');
+      setStatus(oldStatus);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Handler para el botón de favorito
   const handleToggleFavorite = () => {
-    handleUpdate({ is_favorite: !status.is_favorite });
-  };
-  
-  // Handler para el <select> de progreso
-  const handleProgressChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newProgress = e.target.value;
-    
-    handleUpdate({ 
-      progress_status: newProgress === 'none' ? null : (newProgress as 'todo' | 'completed')
-    });
+    void handleUpdate({ is_favorite: !status.is_favorite });
   };
 
-  // Nota: permitimos ver el menú incluso si no hay sesión, porque el reporte
-  // puede ser anónimo. Solo deshabilitamos las acciones que requieren auth.
-
-  // Renderizado
-  // Click outside handler to close menu
   useEffect(() => {
-    function onClick(e: MouseEvent) {
+    const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setShowMenu(false);
       }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowMenu(false);
+      }
+    };
+
+    if (showMenu) {
+      document.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKeyDown);
     }
-    if (showMenu) document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [showMenu]);
 
   return (
-    <nav className="relative inline-block" ref={menuRef} aria-label="Acciones de guía">
+    <nav className="relative inline-flex items-center" ref={menuRef} aria-label="Acciones de guía">
       <button
+        type="button"
         onClick={() => setShowMenu(v => !v)}
-        className="p-2 rounded-full hover:bg-[var(--color-bg-secondary)]"
+        className="p-2 rounded-full hover:bg-[var(--color-bg-secondary)] transition-colors"
+        aria-label="Acciones de la guía"
         aria-haspopup="true"
         aria-expanded={showMenu}
         aria-controls={`guide-actions-${guideId}`}
@@ -120,6 +96,7 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
           <ul className="flex flex-col py-2 bg-slate-800" role="none">
             <li role="none">
               <button
+                type="button"
                 role="menuitem"
                 onClick={() => { setShowMenu(false); handleToggleFavorite(); }}
                 className={`w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-bg-secondary)] ${!isAuthenticated || isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
@@ -131,6 +108,7 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
 
             <li role="none">
               <button
+                type="button"
                 role="menuitem"
                 onClick={() => { setShowMenu(false); setShowReporteModal(true); }}
                 className="w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-bg-secondary)]"
@@ -147,8 +125,9 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
 
             <li role="none">
               <button
+                type="button"
                 role="menuitem"
-                onClick={() => { setShowMenu(false); handleUpdate({ progress_status: 'todo' }); }}
+                onClick={() => { setShowMenu(false); void handleUpdate({ progress_status: 'todo' }); }}
                 className={`w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-bg-secondary)] ${!isAuthenticated || isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
                 disabled={!isAuthenticated || isSubmitting}
               >
@@ -158,8 +137,9 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
 
             <li role="none">
               <button
+                type="button"
                 role="menuitem"
-                onClick={() => { setShowMenu(false); handleUpdate({ progress_status: 'completed' }); }}
+                onClick={() => { setShowMenu(false); void handleUpdate({ progress_status: 'completed' }); }}
                 className={`w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-bg-secondary)] ${!isAuthenticated || isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
                 disabled={!isAuthenticated || isSubmitting}
               >
@@ -169,8 +149,9 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
 
             <li role="none">
               <button
+                type="button"
                 role="menuitem"
-                onClick={() => { setShowMenu(false); handleUpdate({ progress_status: null }); }}
+                onClick={() => { setShowMenu(false); void handleUpdate({ progress_status: null }); }}
                 className={`w-full text-left px-4 py-2 text-sm hover:bg-[var(--color-bg-secondary)] ${!isAuthenticated || isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
                 disabled={!isAuthenticated || isSubmitting}
               >
@@ -182,7 +163,7 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
       )}
 
       {showReporteModal && (
-        <ReporteModal guiaId={guideId} onClose={() => setShowReporteModal(false)} onSuccess={() => { /* optionally refetch parent */ }} />
+        <ReporteModal guiaId={guideId} onClose={() => setShowReporteModal(false)} />
       )}
 
       {isSubmitting && <span className="text-sm text-[var(--color-text-secondary)] ml-2">Guardando...</span>}

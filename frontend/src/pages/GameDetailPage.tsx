@@ -1,36 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import Header from '../components/layout/Header';
 import api, { getGuides } from '../context/api';
-
-// Definición de interfaces para tipos estrictos
-interface Category {
-  id: number | string;
-  name: string;
-}
-
-interface Guide {
-  id: number | string;
-  title: string;
-  slug: string;
-  rating?: number;
-  ratings_avg_rating?: number | string | null;
-  ratings_count?: number;
-  created_at: string;
-  user: {
-    id: number;
-    name: string;
-  };
-}
-
-interface Game {
-  id: number | string;
-  title: string;
-  cover_image_url: string;
-  description: string;
-  categories: Category[];
-  guides: Guide[];
-}
+import type { Game, Guide } from '@/types';
 
 function GameDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -56,11 +27,10 @@ function GameDetailPage() {
       });
   }, [id]);
 
-  // Cargar guías con filtros
   useEffect(() => {
     const fetchGuides = async () => {
       if (!id) return;
-      
+
       setGuidesLoading(true);
       try {
         const response = await getGuides({
@@ -69,46 +39,41 @@ function GameDetailPage() {
         });
         setGuides(response.data.data);
       } catch (err) {
-        console.error("Error al cargar guías:", err);
+        console.error('Error al cargar guías:', err);
       } finally {
         setGuidesLoading(false);
       }
     };
 
-    fetchGuides();
+    void fetchGuides();
   }, [id, sortOrder]);
 
   if (isLoading) {
     return (
-      <>
-        <Header />
-        <p className="text-center p-8 text-[var(--color-text-secondary)]">Cargando detalles del juego...</p>
-      </>
+      <p className="text-center p-8 text-[var(--color-text-secondary)]">Cargando detalles del juego...</p>
     );
   }
 
   if (!game) {
     return (
-      <>
-        <Header />
-        <p className="text-center p-8 text-[var(--color-text-secondary)]">Juego no encontrado.</p>
-      </>
+      <p className="text-center p-8 text-[var(--color-text-secondary)]">Juego no encontrado.</p>
     );
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-[900px] my-8 mx-auto p-8 flex flex-col gap-6">
+    <main className="max-w-[900px] my-8 mx-auto p-8 flex flex-col gap-6">
         <h1 className="font-[var(--font-heading)] text-5xl text-center text-[var(--color-text-primary)] mb-4">{game.title}</h1>
-        <img src={game.cover_image_url} alt={`Portada de ${game.title}`} className="w-full max-w-[400px] h-auto rounded-lg mx-auto block" />
+        {game.cover_image_url && (
+          <img src={game.cover_image_url} alt={`Portada de ${game.title}`} className="w-full max-w-[400px] h-auto rounded-lg mx-auto block" />
+        )}
         <p className="text-lg leading-relaxed text-[var(--color-text-secondary)] text-justify">{game.description}</p>
-        
+
         <div className="flex flex-wrap gap-2 justify-center my-4">
-          {/* Mapeamos las categorías del juego y renderizamos una etiqueta por cada una */}
           {game.categories && game.categories.length > 0 ? (
             game.categories.map(category => (
-              <span key={category.id} className="bg-[var(--color-accent)] text-[var(--color-text-primary)] py-1.5 px-3 rounded-full text-sm font-bold">{category.name}</span>
+              <span key={category.id} className="bg-[var(--color-accent)] text-[var(--color-text-primary)] py-1.5 px-3 rounded-full text-sm font-bold">
+                {category.name}
+              </span>
             ))
           ) : (
             <span className="bg-[var(--color-accent)] text-[var(--color-text-primary)] py-1.5 px-3 rounded-full text-sm font-bold">Sin categoría</span>
@@ -143,7 +108,7 @@ function GameDetailPage() {
           ) : guides.length > 0 ? (
             <div className="space-y-4">
               {guides.map(guide => {
-                const rawAvg = guide.ratings_avg_rating ?? guide.rating;
+                const rawAvg = guide.ratings_avg_rating ?? guide.average_rating;
                 const avgRating = rawAvg !== null && rawAvg !== undefined ? Number(rawAvg) : null;
 
                 return (
@@ -156,7 +121,7 @@ function GameDetailPage() {
                     <div className="flex items-center text-sm text-gray-400">
                       <span>Por {guide.user?.name || 'Usuario desconocido'}</span>
                       <span className="mx-2">•</span>
-                      <span>{new Date(guide.created_at).toLocaleDateString()}</span>
+                      <span>{guide.created_at ? new Date(guide.created_at).toLocaleDateString() : ''}</span>
                       {avgRating !== null && !Number.isNaN(avgRating) && avgRating > 0 && (
                         <>
                           <span className="mx-2">•</span>
@@ -184,7 +149,6 @@ function GameDetailPage() {
           )}
         </div>
       </main>
-    </>
   );
 }
 

@@ -1,7 +1,8 @@
-import { useState, FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import MainLogo from '../components/layout/MainLogo';
+import { getApiErrorMessage } from '@/lib/errors';
 
 
 /**
@@ -15,6 +16,7 @@ function RegisterPage() {
   const [password, setPassword] = useState<string>('');
   const [passwordConfirmation, setPasswordConfirmation] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Función para obtener la función de registro del contexto
   const { register } = useAuth();
@@ -32,14 +34,14 @@ function RegisterPage() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
-      // Intentamos registrar al usuario
       await register(name, email, password, passwordConfirmation);
-      // Si se registra con éxito, navegar a la página principal
       navigate('/');
-    } catch (err: any) {
-      // Si hay un error, lo mostramos en la pantalla
-      setError( err.message + " Error al registrar. Verifica tus datos.");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Error al registrar. Verifica tus datos.'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -129,9 +131,10 @@ function RegisterPage() {
             <div>
               <button
                 type="submit"
-                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-[var(--color-text-primary)] bg-[var(--color-primary)] hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-primary)] transition-all duration-200 hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
+                disabled={isSubmitting}
+                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-[var(--color-text-primary)] bg-[var(--color-primary)] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-primary)] transition-all duration-200 hover:shadow-[0_0_15px_rgba(231,0,0,0.3)] disabled:opacity-50"
               >
-                Crear cuenta
+                {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}
               </button>
             </div>
             
@@ -139,7 +142,7 @@ function RegisterPage() {
               ¿Ya tienes una cuenta?{' '}
               <Link 
                 to="/login" 
-                className="font-medium text-[var(--color-primary)] hover:text-opacity-80 transition-colors"
+                className="font-medium text-[var(--color-primary)] hover:opacity-80 transition-colors"
               >
                 Inicia sesión aquí
               </Link>
