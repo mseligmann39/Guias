@@ -53,15 +53,12 @@ class GameController extends Controller
             'categories.*' => 'exists:categories,id' // Verificamos que cada ID exista en la tabla categories
         ]);
 
-        #dd($validatedData);
-
-        // Creamos el juego con sus datos principales
         $game = Game::create([
             'title' => $validatedData['title'],
             'slug' => Str::slug($validatedData['title']),
             'description' => $validatedData['description'],
-            'release_date' => $validatedData['release_date'],
-            'cover_image_url' => $validatedData['cover_image_url'],
+            'release_date' => $validatedData['release_date'] ?? null,
+            'cover_image_url' => $validatedData['cover_image_url'] ?? null,
         ]);
 
         // Vinculamos las categorías al juego en la tabla pivote
@@ -96,13 +93,12 @@ class GameController extends Controller
             'categories.*' => 'exists:categories,id'
         ]);
         
-        // Actualizamos los datos principales del juego
         $game->update([
             'title' => $validatedData['title'],
             'slug' => Str::slug($validatedData['title']),
             'description' => $validatedData['description'],
-            'release_date' => $validatedData['release_date'],
-            'cover_image_url' => $validatedData['cover_image_url'],
+            'release_date' => $validatedData['release_date'] ?? null,
+            'cover_image_url' => $validatedData['cover_image_url'] ?? null,
         ]);
 
         // Sincronizamos las categorías. sync() es ideal para actualizar.
