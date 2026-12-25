@@ -3,48 +3,47 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserPublicResource;
 use App\Models\Game;
 use App\Models\Guide;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
     /**
-     * Realiza una búsqueda global en Juegos, Guías y Usuarios.
+     * Global search across games, guides, and public users.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        // Validamos que el término de búsqueda 'q' esté presente
         $validated = $request->validate([
-            'q' => 'required|string|min:3',
+            'q' => ['required', 'string', 'min:3', 'max:100'],
         ]);
 
-        $searchTerm = '%' . $validated['q'] . '%';
+        $escaped = addcslashes($validated['q'], '%_\\');
+        $searchTerm = "%{$escaped}%";
 
-        // 1. Buscar Juegos
         $games = Game::where('title', 'LIKE', $searchTerm)
-                     ->select('id', 'title', 'slug', 'cover_image_url') // Devolver solo lo necesario
-                     ->limit(5)
-                     ->get();
+            ->select('id', 'title', 'slug', 'cover_image_url')
+            ->limit(5)
+            ->get();
 
-        // 2. Buscar Guías
         $guides = Guide::where('title', 'LIKE', $searchTerm)
-                       ->select('id', 'title', 'slug', 'game_id')
-                       ->with('game:id,title') // Carga ligera del juego
-                       ->limit(5)
-                       ->get();
+            ->select('id', 'title', 'slug', 'game_id')
+            ->with('game:id,title')
+            ->limit(5)
+            ->get();
 
-        // 3. Buscar Usuarios
         $users = User::where('name', 'LIKE', $searchTerm)
-                     ->select('id', 'name') // ¡NUNCA devolver email o contraseñas!
-                     ->limit(5)
-                     ->get();
+            ->select('id', 'name', 'profileIcon')
+            ->limit(5)
+            ->get();
 
         return response()->json([
             'games' => $games,
             'guides' => $guides,
-            'users' => $users,
+            'users' => UserPublicResource::collection($users),
         ]);
     }
 }

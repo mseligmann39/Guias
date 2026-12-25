@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands; // <-- ¡LA CORRECCIÓN ESTÁ AQUÍ!
+namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
@@ -52,8 +52,6 @@ class ImportGames extends Command
 
         // Obtenemos la lista de juegos
         $gamesData = $response->json()['results'];
-
-      /*   dd($gamesData); */
 
         // Iteramos sobre cada juego
         foreach ($gamesData as $gameData) {

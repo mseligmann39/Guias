@@ -60,7 +60,7 @@ class GuideController extends Controller
 
             $guide = Guide::create([
                 'title' => $validatedData['title'],
-                'slug' => Str::slug($validatedData['title']),
+                'slug' => $this->generateUniqueSlug($validatedData['title']),
                 'game_id' => $validatedData['game_id'],
                 'user_id' => Auth::id(),
             ]);
@@ -122,7 +122,7 @@ class GuideController extends Controller
                 $user = Auth::guard('sanctum')->user();
                 $entry = $user->savedGuides()->where('guide_id', $guide->id)->first();
                 if ($entry) {
-                    $userListStatus['is_favorite'] = $entry->pivot->is_favorite;
+                    $userListStatus['is_favorite'] = (bool) $entry->pivot->is_favorite;
                     $userListStatus['progress_status'] = $entry->pivot->progress_status;
                 }
             }
@@ -146,6 +146,8 @@ class GuideController extends Controller
     {
         $guides = Guide::where('user_id', $userId)
             ->with('user', 'game')
+            ->withAvg('ratings', 'rating')
+            ->withCount('ratings')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -182,7 +184,7 @@ class GuideController extends Controller
         DB::transaction(function () use ($request, $guide, $validatedData, $existingImagePaths, $keptImagePaths) {
             $guide->update([
                 'title' => $validatedData['title'],
-                'slug' => Str::slug($validatedData['title']),
+                'slug' => $this->generateUniqueSlug($validatedData['title'], $guide->id),
                 'game_id' => $validatedData['game_id'],
             ]);
 
@@ -259,5 +261,19 @@ class GuideController extends Controller
             ->get();
 
         return response()->json(GuideResource::collection($guides));
+    }
+
+    private function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($title) ?: 'guide';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (Guide::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
 }

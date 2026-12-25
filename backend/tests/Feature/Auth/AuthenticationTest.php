@@ -60,9 +60,20 @@ class AuthenticationTest extends TestCase
 
         $this->assertCount(1, $user->fresh()->tokens);
 
+        $this->app['auth']->forgetGuards();
+        $this->withToken($firstToken)
+            ->getJson('/api/me')
+            ->assertStatus(401);
+
+        $this->app['auth']->forgetGuards();
         $this->withToken($secondToken)
             ->getJson('/api/me')
             ->assertOk()
             ->assertJsonPath('id', $user->id);
+    }
+
+    public function test_unauthenticated_non_json_api_request_returns_401_instead_of_login_redirect_500(): void
+    {
+        $this->get('/api/me')->assertStatus(401);
     }
 }

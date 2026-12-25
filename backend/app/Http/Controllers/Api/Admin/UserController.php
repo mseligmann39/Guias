@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -38,6 +39,16 @@ class UserController extends Controller
             return response()->json(['message' => 'No puedes eliminar tu propia cuenta de administrador.'], 403);
         }
 
+        $guides = $user->guides()->with('sections')->get();
+        foreach ($guides as $guide) {
+            foreach ($guide->sections as $section) {
+                if ($section->image_path && Storage::disk('public')->exists($section->image_path)) {
+                    Storage::disk('public')->delete($section->image_path);
+                }
+            }
+        }
+
+        $user->tokens()->delete();
         $user->delete();
 
         return response()->json(null, 204);

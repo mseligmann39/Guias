@@ -2,16 +2,14 @@
 
 namespace App\Models;
 
-// 1. ASEGÚRATE DE QUE ESTA LÍNEA ESTÉ AQUÍ
-use Laravel\Sanctum\HasApiTokens; 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    // 2. ASEGÚRATE DE QUE "HasApiTokens" ESTÉ EN ESTA LÍNEA
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
@@ -26,6 +24,11 @@ class User extends Authenticatable
         'profileIcon',
     ];
 
+    protected $attributes = [
+        'profileIcon' => '👤',
+        'is_admin' => false,
+    ];
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -34,6 +37,10 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+    ];
+
+    protected $casts = [
+        'is_admin' => 'boolean',
     ];
 
     /**
@@ -56,9 +63,9 @@ class User extends Authenticatable
     }
 
     public function savedGuides()
-{
-    return $this->belongsToMany(Guide::class)
-                ->withPivot('is_favorite', 'progress_status') // ¡Importante!
-                ->withTimestamps();
-}
+    {
+        return $this->belongsToMany(Guide::class)
+            ->withPivot('is_favorite', 'progress_status')
+            ->withTimestamps();
+    }
 }

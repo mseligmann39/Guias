@@ -17,19 +17,27 @@ class UserListController extends Controller
         $validated = $request->validated();
         $user = $request->user();
 
+        $isFavorite = (bool) $validated['is_favorite'];
+        $progressStatus = $validated['progress_status'] ?? null;
+
+        if (! $isFavorite && $progressStatus === null) {
+            GuideUser::where('user_id', $user->id)
+                ->where('guide_id', $guide->id)
+                ->delete();
+
+            return response()->json(['message' => 'Guide removed from lists'], 200);
+        }
+
         $listEntry = GuideUser::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'guide_id' => $guide->id,
             ],
-            $validated
+            [
+                'is_favorite' => $isFavorite,
+                'progress_status' => $progressStatus,
+            ]
         );
-
-        if ($listEntry->is_favorite == false && $listEntry->progress_status === null) {
-            $listEntry->delete();
-
-            return response()->json(['message' => 'Guide removed from lists'], 200);
-        }
 
         return response()->json($listEntry, 200);
     }

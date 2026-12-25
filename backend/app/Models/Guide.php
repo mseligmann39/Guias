@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\ReporteGuia;
 
 class Guide extends Model
 {
@@ -40,9 +39,11 @@ class Guide extends Model
         return $this->hasMany(Rating::class);
     }
 
-    public function getAverageRatingAttribute()
+    public function getAverageRatingAttribute(): float
     {
-        return round($this->ratings()->avg('rating'), 1);
+        $avg = $this->ratings()->avg('rating');
+
+        return $avg !== null ? round((float) $avg, 1) : 0.0;
     }
 
     public function getRatingCountAttribute()
@@ -52,7 +53,7 @@ class Guide extends Model
     public function users()
     {
         return $this->belongsToMany(User::class)
-            ->withPivot('is_favorite', 'progress_status') // ¡Importante!
+            ->withPivot('is_favorite', 'progress_status')
             ->withTimestamps();
     }
 

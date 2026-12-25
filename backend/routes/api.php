@@ -28,12 +28,13 @@ Route::apiResource('categories', CategoryController::class)->only(['index', 'sho
 Route::get('/guides/user/{userId}', [GuideController::class, 'guidesByUser']);
 Route::get('/guides/popular', [GuideController::class, 'popular']);
 Route::apiResource('guides', GuideController::class)->only(['index', 'show']);
+Route::get('/users/{user}', [UserController::class, 'show']);
 
 // Guide reporting (supports anonymous or authenticated reports, rate-limited)
 Route::post('/guides/{guide}/reports', [GuideReportController::class, 'store'])->middleware('throttle:10,1');
 Route::post('/guias/{guide}/reporte', [GuideReportController::class, 'store'])->middleware('throttle:10,1');
 
-Route::get('/search', [SearchController::class, 'index']);
+Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:30,1');
 
 // Authenticated user routes
 Route::middleware('auth:sanctum')->group(function () {

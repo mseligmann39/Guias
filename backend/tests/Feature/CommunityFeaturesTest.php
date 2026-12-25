@@ -77,6 +77,18 @@ class CommunityFeaturesTest extends TestCase
 
         $this->actingAs($user, 'sanctum')
             ->postJson("/api/guides/{$guide->id}/list-status", [
+                'is_favorite' => false,
+                'progress_status' => null,
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseMissing('guide_user', [
+            'user_id' => $user->id,
+            'guide_id' => $guide->id,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson("/api/guides/{$guide->id}/list-status", [
                 'is_favorite' => true,
                 'progress_status' => 'todo',
             ])
@@ -121,5 +133,24 @@ class CommunityFeaturesTest extends TestCase
             ->assertJsonCount(1, 'guides')
             ->assertJsonCount(1, 'users')
             ->assertJsonMissingPath('users.0.email');
+    }
+
+    public function test_public_user_profile_endpoint_returns_public_fields_and_404_when_missing(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Public Profile User',
+            'email' => 'hidden@example.com',
+            'is_admin' => true,
+        ]);
+
+        $this->getJson("/api/users/{$user->id}")
+            ->assertOk()
+            ->assertJsonPath('id', $user->id)
+            ->assertJsonPath('name', 'Public Profile User')
+            ->assertJsonMissingPath('email')
+            ->assertJsonMissingPath('is_admin');
+
+        $this->getJson('/api/users/999999')
+            ->assertStatus(404);
     }
 }
