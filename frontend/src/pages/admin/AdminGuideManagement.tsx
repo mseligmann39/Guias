@@ -72,8 +72,12 @@ const AdminGuideManagement: React.FC = () => {
           <h1 className="text-3xl font-bold">Gestión de Guías</h1>
           <input
             type="text"
+            aria-label="Buscar guías por título"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             placeholder="Buscar por título de guía..."
             className="p-2 border border-[#3a3a3a] rounded bg-[#1e1e1e] text-white w-full md:w-72"
           />
@@ -83,8 +87,8 @@ const AdminGuideManagement: React.FC = () => {
         {error && <div className="text-center p-4 text-red-400">{error}</div>}
 
         {!loading && !error && (
-          <div className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg overflow-hidden">
-            <table className="w-full min-w-full divide-y divide-[#3a3a3a]">
+          <div className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[640px] divide-y divide-[#3a3a3a]">
               <thead className="bg-[#1e1e1e]">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Guía</th>
@@ -94,7 +98,14 @@ const AdminGuideManagement: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#3a3a3a]">
-                {guides.map(guide => (
+                {guides.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-6 py-6 text-center text-sm text-[var(--color-text-secondary)]">
+                      No se encontraron resultados.
+                    </td>
+                  </tr>
+                ) : (
+                  guides.map(guide => (
                   <tr key={guide.id}>
                     <td className="px-6 py-4 font-medium">{guide.title}</td>
                     <td className="px-6 py-4 text-sm text-[var(--color-text-secondary)]">{guide.game?.title || 'N/A'}</td>
@@ -116,7 +127,8 @@ const AdminGuideManagement: React.FC = () => {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>

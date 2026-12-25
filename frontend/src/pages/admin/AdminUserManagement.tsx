@@ -71,8 +71,12 @@ const AdminUserManagement: React.FC = () => {
           <h1 className="text-3xl font-bold">Gestión de Usuarios</h1>
           <input
             type="text"
+            aria-label="Buscar usuarios por nombre o email"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             placeholder="Buscar por nombre o email..."
             className="p-2 border border-[#3a3a3a] rounded bg-[#1e1e1e] text-white w-full md:w-72"
           />
@@ -82,8 +86,8 @@ const AdminUserManagement: React.FC = () => {
         {error && <div className="text-center p-4 text-red-400">{error}</div>}
 
         {!loading && !error && (
-          <div className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg overflow-hidden">
-            <table className="w-full min-w-full divide-y divide-[#3a3a3a]">
+          <div className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[600px] divide-y divide-[#3a3a3a]">
               <thead className="bg-[#1e1e1e]">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Usuario</th>
@@ -92,7 +96,14 @@ const AdminUserManagement: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#3a3a3a]">
-                {users.map(user => (
+                {users.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-6 py-6 text-center text-sm text-[var(--color-text-secondary)]">
+                      No se encontraron resultados.
+                    </td>
+                  </tr>
+                ) : (
+                  users.map(user => (
                   <tr key={user.id}>
                     <td className="px-6 py-4">
                       <div className="font-medium">{user.name}</div>
@@ -115,7 +126,8 @@ const AdminUserManagement: React.FC = () => {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>

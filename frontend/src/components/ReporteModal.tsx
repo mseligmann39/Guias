@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { postGuideReport } from '../context/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { ReporteRazon, ReportePayload } from '../types';
 
 interface ReporteModalProps {
@@ -22,6 +22,17 @@ const ReporteModal: React.FC<ReporteModalProps> = ({ guiaId, onClose, onSuccess 
   const [detalle, setDetalle] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSubmitting) {
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSubmitting, onClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,27 +59,44 @@ const ReporteModal: React.FC<ReporteModalProps> = ({ guiaId, onClose, onSuccess 
       if (onSuccess) onSuccess();
       onClose();
     } catch (err: unknown) {
-      const msg = axios.isAxiosError(err)
-        ? (err.response?.data as { message?: string } | undefined)?.message || 'Error al enviar el reporte. Intenta de nuevo.'
-        : 'Error al enviar el reporte. Intenta de nuevo.';
-      setError(msg);
+      setError(getApiErrorMessage(err, 'Error al enviar el reporte. Intenta de nuevo.'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-slate-900 rounded-lg w-full max-w-lg p-6 border border-red-600 shadow-lg">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reporte-modal-title"
+      onClick={() => {
+        if (!isSubmitting) onClose();
+      }}
+    >
+      <div
+        className="bg-slate-900 rounded-lg w-full max-w-lg p-6 border border-red-600 shadow-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-semibold text-white">Reportar guía</h3>
-          <button onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-white text-lg">✕</button>
+          <h3 id="reporte-modal-title" className="text-xl font-semibold text-white">Reportar guía</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            aria-label="Cerrar"
+            className="text-gray-400 hover:text-white text-lg disabled:opacity-50"
+          >
+            ✕
+          </button>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block mb-2 text-sm font-medium text-white">Razón</label>
+            <label htmlFor="reporte-razon" className="block mb-2 text-sm font-medium text-white">Razón</label>
             <select
+              id="reporte-razon"
               className="w-full p-2 bg-slate-800 text-white border border-gray-600 rounded focus:outline-none focus:border-red-500"
               value={razon}
               onChange={(e) => setRazon(e.target.value as ReporteRazon | '')}
@@ -84,8 +112,9 @@ const ReporteModal: React.FC<ReporteModalProps> = ({ guiaId, onClose, onSuccess 
 
           {razon === 'otro' && (
             <div className="mb-4">
-              <label className="block mb-2 text-sm font-medium text-white">Detalle</label>
+              <label htmlFor="reporte-detalle" className="block mb-2 text-sm font-medium text-white">Detalle</label>
               <textarea
+                id="reporte-detalle"
                 className="w-full p-3 bg-slate-800 text-white border border-gray-600 rounded min-h-[120px] resize-none focus:outline-none focus:border-red-500"
                 value={detalle}
                 onChange={(e) => setDetalle(e.target.value)}
@@ -121,3 +150,4 @@ const ReporteModal: React.FC<ReporteModalProps> = ({ guiaId, onClose, onSuccess 
 };
 
 export default ReporteModal;
+

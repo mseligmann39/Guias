@@ -53,7 +53,7 @@ function ProfilePage() {
             <div className="mt-4">
               <Link 
                 to="/edit-profile" 
-                className="inline-block px-4 py-2 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-medium rounded hover:bg-opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
+                className="inline-block px-4 py-2 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-medium rounded hover:opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
               >
                 Editar perfil
               </Link>
@@ -61,11 +61,10 @@ function ProfilePage() {
           </div>
         </section>
 
-         {/* Componente que muestra las listas del usuario (favoritos, por hacer, completados) */}
-        <UserLists />
-        
-        {/* Componente que muestra las guías creadas por el usuario */}
-        <UserGuides />
+        <div className="space-y-8">
+          <UserLists />
+          <UserGuides />
+        </div>
 
        
     

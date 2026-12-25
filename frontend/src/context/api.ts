@@ -117,6 +117,10 @@ export const getGuidesByUserId = (userId: string | number) => {
   return api.get(`/guides/user/${userId}`);
 };
 
+export const getPublicUser = (userId: string | number) => {
+  return api.get(`/users/${userId}`);
+};
+
 export default api;
 
 export const postGuideReport = (

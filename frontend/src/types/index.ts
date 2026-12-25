@@ -87,6 +87,13 @@ export interface ReportePayload {
   detalle_opcional?: string;
 }
 
+export const REPORT_REASON_LABELS: Record<string, string> = {
+  contenido_inapropiado: 'Contenido inapropiado',
+  guia_falsa: 'Guía falsa',
+  juego_equivocado: 'Juego equivocado',
+  otro: 'Otro',
+};
+
 export interface GuideReport {
   id: number;
   guide_id: number;

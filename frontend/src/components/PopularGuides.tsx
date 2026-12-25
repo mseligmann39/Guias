@@ -60,7 +60,7 @@ const PopularGuides: React.FC = () => {
                 <div>
                   <h3 className="font-medium text-white">{guide.title}</h3>
                   <p className="text-sm text-gray-400">
-                    {guide.game?.title} • Por {guide.user?.name}
+                    {guide.game?.title ? `${guide.game.title} • ` : ''}Por {guide.user?.name || 'Autor desconocido'}
                   </p>
                 </div>
                 {hasRating && (

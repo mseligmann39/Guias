@@ -101,8 +101,12 @@ const AdminGameManagement: React.FC = () => {
           <h1 className="text-3xl font-bold">Gestión de Juegos</h1>
           <input
             type="text"
+            aria-label="Buscar juegos por título"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setPage(1);
+            }}
             placeholder="Buscar por título..."
             className="p-2 border border-[#3a3a3a] rounded bg-[#1e1e1e] text-white w-full md:w-72"
           />
@@ -119,8 +123,8 @@ const AdminGameManagement: React.FC = () => {
         {error && <div className="text-center p-4 text-red-400">{error}</div>}
 
         {!loading && !error && (
-          <div className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg overflow-hidden">
-            <table className="w-full min-w-full divide-y divide-[#3a3a3a]">
+          <div className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg overflow-x-auto">
+            <table className="w-full min-w-[600px] divide-y divide-[#3a3a3a]">
               <thead className="bg-[#1e1e1e]">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Juego</th>
@@ -129,7 +133,14 @@ const AdminGameManagement: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#3a3a3a]">
-                {games.map(game => (
+                {games.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-6 py-6 text-center text-sm text-[var(--color-text-secondary)]">
+                      No se encontraron resultados.
+                    </td>
+                  </tr>
+                ) : (
+                  games.map(game => (
                   <tr key={game.id}>
                     <td className="px-6 py-4">
                       <div className="flex items-center">
@@ -157,7 +168,8 @@ const AdminGameManagement: React.FC = () => {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -226,6 +238,17 @@ const GameEditModal: React.FC<GameEditModalProps> = ({ initialGameData, onSave, 
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSubmitting) {
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSubmitting, onClose]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -238,18 +261,30 @@ const GameEditModal: React.FC<GameEditModalProps> = ({ initialGameData, onSave, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-      <div className="bg-[#2a2a2a] rounded-lg shadow-xl w-full max-w-2xl border border-[var(--color-accent)]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="game-edit-modal-title"
+      onClick={() => {
+        if (!isSubmitting) onClose();
+      }}
+    >
+      <div
+        className="bg-[#2a2a2a] rounded-lg shadow-xl w-full max-w-2xl border border-[var(--color-accent)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <form onSubmit={handleSubmit}>
           <div className="p-6 border-b border-[#3a3a3a]">
-            <h2 className="text-2xl font-semibold text-[var(--color-text-primary)]">
+            <h2 id="game-edit-modal-title" className="text-2xl font-semibold text-[var(--color-text-primary)]">
               {initialGameData ? 'Editar Juego' : 'Crear Nuevo Juego'}
             </h2>
           </div>
           <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
             <div>
-              <label className="block text-sm font-medium mb-1">Título</label>
+              <label htmlFor="game-title" className="block text-sm font-medium mb-1">Título</label>
               <input
+                id="game-title"
                 type="text"
                 name="title"
                 value={formData.title}
@@ -259,8 +294,9 @@ const GameEditModal: React.FC<GameEditModalProps> = ({ initialGameData, onSave, 
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Descripción</label>
+              <label htmlFor="game-description" className="block text-sm font-medium mb-1">Descripción</label>
               <textarea
+                id="game-description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
@@ -269,8 +305,9 @@ const GameEditModal: React.FC<GameEditModalProps> = ({ initialGameData, onSave, 
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">URL de la Portada</label>
+              <label htmlFor="game-cover-url" className="block text-sm font-medium mb-1">URL de la Portada</label>
               <input
+                id="game-cover-url"
                 type="text"
                 name="cover_image_url"
                 value={formData.cover_image_url}
@@ -279,8 +316,9 @@ const GameEditModal: React.FC<GameEditModalProps> = ({ initialGameData, onSave, 
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Fecha de Lanzamiento</label>
+              <label htmlFor="game-release-date" className="block text-sm font-medium mb-1">Fecha de Lanzamiento</label>
               <input
+                id="game-release-date"
                 type="date"
                 name="release_date"
                 value={formData.release_date}

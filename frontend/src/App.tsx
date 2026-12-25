@@ -48,6 +48,8 @@ function App() {
           <Route path="/admin/games" element={<AdminGameManagement />} />
           <Route path="/admin/users" element={<AdminUserManagement />} />
           <Route path="/admin/guides" element={<AdminGuideManagement />} />
+          <Route path="/admin/reports" element={<AdminReportsPage />} />
+          <Route path="/admin/reports/:id" element={<AdminReportDetail />} />
           <Route path="/admin/reportes" element={<AdminReportsPage />} />
           <Route path="/admin/reportes/:id" element={<AdminReportDetail />} />
         </Route>

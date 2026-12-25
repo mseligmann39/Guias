@@ -110,7 +110,7 @@ function UserGuides() {
           <button
             type="button"
             onClick={() => navigate('/guides/create')}
-            className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-medium rounded hover:bg-opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
+            className="px-4 py-2 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-medium rounded hover:opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
           >
             Crear mi primera guía
           </button>
@@ -122,7 +122,7 @@ function UserGuides() {
           <button
             type="button"
             onClick={() => navigate('/guides/create')}
-            className="w-full sm:w-auto px-4 py-2 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-medium rounded hover:bg-opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
+            className="w-full sm:w-auto px-4 py-2 bg-[var(--color-primary)] text-[var(--color-text-primary)] font-medium rounded hover:opacity-90 transition-all hover:shadow-[0_0_15px_rgba(231,0,0,0.3)]"
           >
             + Agregar nueva guía
           </button>
