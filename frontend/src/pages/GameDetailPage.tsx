@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
 import Header from '../components/layout/Header';
-import { getGuides } from '../context/api';
+import api, { getGuides } from '../context/api';
 
 // Definición de interfaces para tipos estrictos
 interface Category {
@@ -40,14 +39,14 @@ function GameDetailPage() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'rating_desc'>('newest');
 
   useEffect(() => {
-    const gameURL = `${import.meta.env.VITE_API_BASE_URL}games/${id}`;
+    if (!id) return;
 
-    axios.get<Game>(gameURL)
+    api.get<Game>(`/games/${id}`)
       .then(response => {
         setGame(response.data);
       })
       .catch(error => {
-        console.error("Error al cargar los detalles del juego:", error);
+        console.error('Error al cargar los detalles del juego:', error);
         setGame(null);
       })
       .finally(() => {
