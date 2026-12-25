@@ -1,6 +1,6 @@
 // frontend/src/components/admin/AdminProtectedRoute.tsx
 import React from 'react';
-import { useAuth } from '@/context/auth';
+import { useAuth } from '@/context/AuthContext';
 import { Navigate, Outlet } from 'react-router-dom';
 
 const AdminProtectedRoute: React.FC = () => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "@/context/api";
-import { useAuth } from "@/context/auth";
+import { useAuth } from "@/context/AuthContext";
 import type { Guide, Comment as CommentType, GuideSection } from "@/types";
 import ReactMarkdown from "react-markdown";
 import Header from "../components/layout/Header";

@@ -1,7 +1,7 @@
 // frontend/src/pages/admin/AdminDashboardPage.tsx
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '@/context/auth';
+import { useAuth } from '@/context/AuthContext';
 import HeaderAdmin from './HeaderAdmin';
 
 // (Puedes importar iconos de lucide-react si los tienes)

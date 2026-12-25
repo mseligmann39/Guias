@@ -1,37 +1,37 @@
 import axios from 'axios';
 
-import { API_URL, API_ORIGIN } from '../config';
+import { API_URL } from '../config';
 
 const api = axios.create({
   baseURL: API_URL,
-  // Use Sanctum SPA flow: include credentials so cookies are sent/received
-  withCredentials: true,
   headers: {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
   },
-  // Asegurarnos de que se manejan correctamente las cookies CSRF
-  withXSRFToken: true,
-  xsrfCookieName: 'XSRF-TOKEN',
-  xsrfHeaderName: 'X-XSRF-TOKEN',
 });
 
-// Interceptor para debugging de CSRF token
 api.interceptors.request.use(
   config => {
-    const xsrfToken = document.cookie
-      .split('; ')
-      .find(row => row.startsWith('XSRF-TOKEN='))
-      ?.split('=')[1];
-
-    if (xsrfToken) {
-      config.headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrfToken);
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
-
     return config;
   },
+  error => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+  response => response,
   error => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      localStorage.removeItem('token');
+      delete api.defaults.headers.common['Authorization'];
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('auth:unauthorized'));
+      }
+    }
     return Promise.reject(error);
   }
 );
@@ -130,15 +130,4 @@ export const getAdminReport = (reporteId: number | string) => {
 
 export const updateAdminReport = (reporteId: number | string, data: { estado: 'pendiente' | 'revisado' | 'ignorado' }) => {
   return api.put(`/admin/reportes/${reporteId}`, data);
-};
-
-export const getCsrfCookie = () => {
-  return axios.get(`${API_ORIGIN}/sanctum/csrf-cookie`, {
-    withCredentials: true,
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      'X-Requested-With': 'XMLHttpRequest',
-    },
-  });
 };

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/auth';
+import { useAuth } from '../context/AuthContext';
 import Header from '../components/layout/Header';
-import api, { getCsrfCookie } from '../context/api';
+import api from '../context/api';
 
 // Array de iconos disponibles (25 diferentes)
 const AVAILABLE_ICONS = [
@@ -51,9 +51,6 @@ function EditProfilePage() {
     setSuccess('');
 
     try {
-      // Primero obtenemos el token CSRF
-      await getCsrfCookie();
-      
       const dataToSend = {
         ...formData,
         // Solo incluir password si se ha introducido uno nuevo

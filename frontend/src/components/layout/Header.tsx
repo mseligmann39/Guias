@@ -3,7 +3,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import MainLogo from "./MainLogo";
-import { useAuth } from "../../context/auth";
+import { useAuth } from "../../context/AuthContext";
 import SearchBar from "../ui/SearchBar";
 
 // Función que devuelve el componente Header
