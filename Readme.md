@@ -1,109 +1,114 @@
-# Proyecto Final (TFG) - Plataforma de Guías de Videojuegos
+# TGuias — Plataforma Full Stack de Guías de Videojuegos
 
-Este es el proyecto final para el Grado Superior en **Técnico Superior en Desarrollo de Aplicaciones Web (TSDAW)**. Consiste en una aplicación web Full Stack diseñada para ser una plataforma donde los usuarios pueden consultar guías, logros y otra información relevante sobre videojuegos.
+Aplicación web Full Stack para descubrir videojuegos, crear y consultar guías modulares, gestionar listas personales y moderar contenido comunitario. Nació como Proyecto Final de Grado Superior en **Desarrollo de Aplicaciones Web (TSDAW)** y continúa evolucionando como proyecto profesional de portfolio.
 
 🔗 **Demo Online:** [tguias.seligmann.es](https://tguias.seligmann.es)
 
-![Captura de la Página Principal]()
-*<p align="center">Página principal mostrando el catálogo de juegos.</p>*
+---
 
 ## ✨ Características Principales
 
-### Backend (API REST con Laravel)
-* **API RESTful:** Endpoints bien definidos para gestionar `Juegos`, `Categorías`, `Guías` y `Logros`.
-* **Importación de Datos Reales:** Un comando de Artisan (`import:games`) que se conecta a la API externa de **RAWG.io** para poblar la base de datos con información real y actualizada de videojuegos.
-* **Autenticación Segura:** Preparado para autenticación de SPA (Single Page Application) usando Laravel Sanctum.
-* **Control de Acceso:** Rutas públicas para la consulta de datos y rutas protegidas que requerirán autenticación para la creación o modificación de contenido.
-* **Base de Datos Relacional:** Estructura de datos bien definida con relaciones entre juegos, guías, usuarios, etc.
+### Backend (API REST con Laravel 12)
+- **API RESTful estructurada:** Endpoints para `Games`, `Categories`, `Guides` (con secciones dinámicas), `Comments`, `Ratings`, `UserLists`, `Search`, `GuideReports` y panel `Admin`.
+- **Arquitectura limpia:** Validación mediante `FormRequest`, autorización con `Policy` (`GuidePolicy`, `CommentPolicy`) + middleware `admin`, y contratos JSON controlados con `JsonResource` (sin exposición de datos privados en rutas públicas).
+- **Autenticación segura:** Laravel Sanctum (Bearer Tokens stateless multi-dispositivo con expiración configurable vía `.env` y rate limiting `throttle`).
+- **Importación de catálogo real:** Comando Artisan (`php artisan import:games`) conectado a la API de **RAWG.io**, con fallback automático a factories en local si no hay API key.
+- **Gestión segura de imágenes:** Subida de imágenes por sección de guía con validación de propiedad al actualizar y limpieza automática en disco al eliminar.
 
-### Frontend (SPA con React)
-* **Galería de Juegos:** Página principal que consume la API del backend para mostrar un catálogo de videojuegos con sus portadas.
-* **Navegación y Rutas Dinámicas:** Uso de `react-router-dom` para navegar entre la página principal y las vistas de detalle de cada juego.
-* **Vista de Detalle Completa:** Al seleccionar un juego, se muestra una página con su información detallada (descripción, fecha de lanzamiento, géneros) y los datos relacionados como guías y logros, todo cargado en paralelo para una mejor performance.
-* **Arquitectura Basada en Componentes:** Código organizado, escalable y reutilizable siguiendo las mejores prácticas de React.
-* **Entorno de Desarrollo Moderno:** Construido con Vite para una experiencia de desarrollo rápida y eficiente.
+### Frontend (SPA con React 19 + TypeScript)
+- **Catálogo y búsqueda global:** Galería paginada de videojuegos, detalle con ordenación de guías y buscador global con debounce para juegos, guías y usuarios.
+- **Editor de guías por bloques:** Creación y edición de guías combinando texto **Markdown**, imágenes y vídeos embebidos (YouTube, YouTube Shorts y Vimeo).
+- **Interacción comunitaria:** Valoraciones con estrellas, comentarios, listas personales con actualización optimista (*Favoritos*, *Por Hacer*, *Completadas*) y sistema de reportes.
+- **Panel de Administración:** Gestión de videojuegos, usuarios, guías y cola de reportes con modales de confirmación accesibles y notificaciones (`react-hot-toast`).
+
+---
 
 ## 🚀 Stack Tecnológico
 
-El proyecto sigue una arquitectura de microservicios desacoplada, con un backend que expone una API y un frontend que la consume.
-
-| Backend | Frontend | Herramientas |
+| Backend | Frontend | Calidad y CI |
 | :---: | :---: | :---: |
-| **PHP 8.2+** | **React 19+** | **VS Code** |
-| **Laravel 12** | **Vite** | **Git / GitHub** |
-| **Laravel Sanctum** | **React Router** | **WSL (Ubuntu)** |
-| **SQLite** (para desarrollo) | **Axios** | **Postman** |
-| | **Tailwind CSS 4** | |
+| **PHP 8.2+** | **React 19** + **TypeScript (`strict`)** | **PHPUnit 11** |
+| **Laravel 12** | **Vite 7** | **Laravel Pint** |
+| **Laravel Sanctum 4** | **React Router 7** | **ESLint 9** |
+| **SQLite** (local) / **MySQL** (prod) | **Axios** + **Tailwind CSS 4** | **GitHub Actions CI** |
+
+---
 
 ## ⚙️ Instalación y Puesta en Marcha
 
-Para ejecutar este proyecto en un entorno local, sigue estos pasos:
-
 ### Prerrequisitos
-* PHP >= 8.2
-* Composer
-* Node.js >= 18.0
-* NPM
-* Un cliente de base de datos (opcional, ya que se usa SQLite por defecto).
+- PHP >= 8.2 y Composer
+- Node.js >= 18 y npm
 
-### 1. Configuración del Backend (API)
+### 1. Backend (`/backend`)
 
 ```bash
-# 1. Clona el repositorio
 git clone https://github.com/mseligmann39/Guias.git
-
-# 2. Navega a la carpeta del backend
 cd Guias/backend
 
-# 3. Instala las dependencias de PHP
 composer install
-
-# 4. Crea tu archivo de entorno a partir del ejemplo
 cp .env.example .env
-
-# 5. Genera la clave de la aplicación
 php artisan key:generate
 
-# 6. Obtén una API Key gratuita de [https://rawg.io/apidocs](https://rawg.io/apidocs)
-#    y añádela al final de tu archivo .env
-echo "RAWG_API_KEY=TU_API_KEY_AQUI" >> .env
+# (Opcional) Añade tu API Key gratuita de https://rawg.io/apidocs en .env:
+# RAWG_API_KEY=TU_API_KEY
 
-# 7. Crea el archivo para la base de datos SQLite
 touch database/database.sqlite
-
-# 8. Ejecuta las migraciones y puebla la base de datos con datos reales
 php artisan migrate:fresh --seed
+php artisan storage:link
 
-# 9. Inicia el servidor del backend (normalmente en [http://127.0.0.1:8000](http://127.0.0.1:8000))
 php artisan serve
-
 ```
 
-2. Configuración del Frontend (React App)
+La API quedará disponible en `http://127.0.0.1:8000/api`.
+
+### 2. Frontend (`/frontend`)
+
 ```bash
-
-Bash
-
-# 1. Abre una nueva terminal y navega a la carpeta del frontend
 cd Guias/frontend
 
-# 2. Instala las dependencias de Node.js
 npm install
+cp .env.example .env
+# Verifica VITE_API_BASE_URL=http://localhost:8000/api
 
-# 3. Inicia el servidor de desarrollo de Vite (normalmente en http://localhost:5173)
 npm run dev
-
 ```
-¡Listo! Ahora puedes abrir http://localhost:5173 en tu navegador para ver la aplicación en funcionamiento.
 
+La aplicación estará disponible en `http://localhost:5173`.
 
-🛣️ Futuras Mejoras (Roadmap)
-[ ] Sistema de Email y notificaciones  para recuperar credenciales.
-[ ] I18N Multi-idiomas para globalizar la app.
-[ ] Mejoras de Accesibilidad (Problemas de vision).
-[ ] Logros y analiticas para usuarios creadores de guias.
+---
 
-👨‍💻 Autor
-Maximiliano Seligmann
+## 🧪 Tests y Validación
 
-[LinkedIn](https://www.linkedin.com/in/maximiliano-seligmann/)
+```bash
+# Backend
+cd backend
+php artisan test
+./vendor/bin/pint --test
+
+# Frontend
+cd frontend
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+Cada push y Pull Request ejecuta automáticamente estas comprobaciones en [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+---
+
+## 📚 Documentación de Ingeniería y Roadmap
+
+Todo el plan evolutivo, arquitectura y normas de desarrollo (incluyendo trabajo autónomo asistido por Agentes de IA) está documentado en el repositorio:
+
+- **[`AGENTS.md`](AGENTS.md)** — Estándares de código, seguridad, Git y Definition of Done.
+- **[`TASKS.md`](TASKS.md)** — Backlog completo de issues organizadas por fases (`Fase 1 → Fase 2 → Fase 3`).
+- **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** — Diagramas de arquitectura, modelo ER y estructura objetivo.
+- **[`docs/DECISIONS.md`](docs/DECISIONS.md)** — Architecture Decision Records (ADRs).
+- **[`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md)** — Flujo de desarrollo iterativo y mejora continua.
+
+---
+
+## 👨‍💻 Autor
+
+**Maximiliano Seligmann** — [LinkedIn](https://www.linkedin.com/in/maximiliano-seligmann/)
