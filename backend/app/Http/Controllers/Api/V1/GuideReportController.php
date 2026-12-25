@@ -34,7 +34,7 @@ class GuideReportController extends Controller
 
         $reporte = ReporteGuia::create([
             'guide_id' => $guide->id,
-            'usuario_id' => $request->user() ? $request->user()->id : null,
+            'usuario_id' => $request->user('sanctum')?->id,
             'razon' => $data['razon'],
             'detalle_opcional' => $data['detalle_opcional'] ?? null,
             'estado' => 'pendiente',
