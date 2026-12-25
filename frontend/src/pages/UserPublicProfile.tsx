@@ -1,23 +1,15 @@
-// frontend/src/pages/UserPublicProfile.tsx
-
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getGuidesByUserId } from '../context/api';
 import Header from '../components/layout/Header';
-import GuideList from '../components/GuideList'; // Reutilizamos el componente
-
-// (Asumo que tu tipo Guide está en un archivo de tipos, si no, impórtalo o redefínelo)
-interface Guide {
-  id: number;
-  title: string;
-  // ... (otros campos que necesite GuideList)
-}
+import GuideList from '../components/GuideList';
+import type { Guide } from '@/types';
 
 function UserPublicProfile() {
   const { userId } = useParams<{ userId: string }>();
   const [guides, setGuides] = useState<Guide[]>([]);
   const [loading, setLoading] = useState(true);
-  const [userName, setUserName] = useState(''); // Para mostrar el nombre
+  const [userName, setUserName] = useState('');
 
   useEffect(() => {
     if (!userId) return;
@@ -26,21 +18,21 @@ function UserPublicProfile() {
       setLoading(true);
       try {
         const response = await getGuidesByUserId(userId);
-        setGuides(response.data);
-        
-        // Asumimos que todas las guías tienen el mismo autor
-        // y lo usamos para sacar el nombre de usuario
-        if (response.data.length > 0) {
-          setUserName(response.data[0].user.name); 
+        const fetchedGuides: Guide[] = response.data;
+        setGuides(fetchedGuides);
+
+        const firstGuide = fetchedGuides[0];
+        if (firstGuide?.user?.name) {
+          setUserName(firstGuide.user.name);
         }
       } catch (err) {
-        console.error("Error al cargar el perfil público:", err);
+        console.error('Error al cargar el perfil público:', err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchProfileData();
+    void fetchProfileData();
   }, [userId]);
 
   if (loading) {
@@ -56,7 +48,6 @@ function UserPublicProfile() {
     <>
       <Header />
       <main className="max-w-4xl mx-auto p-6">
-        {/* Usamos el nombre del autor de la primera guía */}
         <h1 className="text-3xl font-bold text-center text-[var(--color-primary)] mb-8">
           Perfil de {userName || 'Usuario'}
         </h1>
@@ -65,7 +56,7 @@ function UserPublicProfile() {
           <h2 className="text-2xl font-semibold text-[var(--color-primary)] mb-6 pb-2 border-b border-[var(--color-accent)]">
             Guías creadas por {userName || 'este usuario'}
           </h2>
-          
+
           <GuideList guides={guides} />
 
           {guides.length === 0 && (

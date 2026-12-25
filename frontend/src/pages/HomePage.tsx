@@ -5,18 +5,7 @@ import Pagination from '../components/Pagination';
 import Header from '../components/layout/Header';
 import Card from '../components/ui/Card';
 import PopularGuides from '../components/PopularGuides';
-
-interface Game {
-  id: number | string;
-  title: string;
-  cover_image_url: string;
-}
-
-interface PaginationLink {
-  url: string | null;
-  label: string;
-  active: boolean;
-}
+import type { Game, PaginationLink } from '@/types';
 
 function HomePage() {
   const [games, setGames] = useState<Game[]>([]);
@@ -67,7 +56,7 @@ function HomePage() {
                 <Card
                   key={game.id}
                   title={game.title}
-                  imageUrl={game.cover_image_url}
+                  imageUrl={game.cover_image_url || ''}
                   linkUrl={`/games/${game.id}`}
                 />
               ))}

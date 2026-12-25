@@ -1,36 +1,34 @@
+import { Link } from 'react-router-dom';
+import type { Guide } from '@/types';
 
-import { Link } from "react-router-dom";
-
-// Definimos la estructura de un objeto 'guide'
-interface Guide {
-    id: number | string; // El ID puede ser número o texto
-    title: string;
-}
-
-// Definimos las props para el componente GuideList
 interface GuideListProps {
-    guides: Guide[];
+  guides: Guide[];
 }
 
-// Función que renderiza una lista de guías
-// Recibe un array de guías y devuelve una sección HTML con una lista de enlaces a cada guía.
-function GuideList({ guides }: GuideListProps){
-    return (
-        <section>
-            <h2>
-                Guías
-            </h2>
-            <ul>
-                {/* Iteramos sobre el array de guías y renderizamos un ítem de lista por cada una */}
-                {guides.map(guide => (
-                    <li key={guide.id}>
-                        <Link to={`/guides/${guide.id}`}>{guide.title}</Link>
-                    </li>
-                ))}
-            </ul>
-        </section>
-    );
+function GuideList({ guides }: GuideListProps) {
+  if (guides.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul className="space-y-2">
+      {guides.map(guide => (
+        <li key={guide.id}>
+          <Link
+            to={`/guides/${guide.id}`}
+            className="block p-3 bg-[#1e1e1e] border border-[var(--color-border)] rounded hover:border-[var(--color-primary)] transition-colors text-[var(--color-text-primary)]"
+          >
+            <span className="font-medium">{guide.title}</span>
+            {guide.game?.title && (
+              <span className="ml-2 text-sm text-[var(--color-text-secondary)]">
+                — {guide.game.title}
+              </span>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-// Exportamos la función como el componente predeterminado
-export default GuideList
+export default GuideList;

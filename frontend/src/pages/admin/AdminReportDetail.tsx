@@ -1,57 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import toast from 'react-hot-toast';
-import ReactMarkdown from 'react-markdown';
 import api, { getAdminReport, updateAdminReport } from '@/context/api';
+import { getApiErrorMessage } from '@/lib/errors';
+import GuideSectionRenderer from '@/components/GuideSectionRenderer';
 import HeaderAdmin from './HeaderAdmin';
-import { API_ORIGIN, buildStorageUrl } from '@/config';
-import type { GuideSection } from '@/types';
-
-interface UserSummary {
-  id: number;
-  name: string;
-}
-
-interface GuideSummary {
-  id: number;
-  title: string;
-  slug?: string;
-  sections?: GuideSection[];
-  game?: { title: string };
-  user?: { name: string };
-}
-
-interface Reporte {
-  id: number;
-  guide_id: number;
-  guia?: GuideSummary;
-  usuario?: UserSummary | null;
-  razon: string;
-  detalle_opcional?: string | null;
-  estado: 'pendiente' | 'revisado' | 'ignorado';
-  created_at: string;
-}
-
-const getYoutubeEmbedUrl = (url: string): string | null => {
-  let videoId: string | null = null;
-  try {
-    const urlObj = new URL(url);
-    if (urlObj.hostname === 'www.youtube.com' || urlObj.hostname === 'youtube.com') {
-      videoId = urlObj.searchParams.get('v');
-    } else if (urlObj.hostname === 'youtu.be') {
-      videoId = urlObj.pathname.substring(1);
-    }
-  } catch {
-    return null;
-  }
-  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
-};
+import type { GuideReport, ReporteEstado } from '@/types';
 
 const AdminReportDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [reporte, setReporte] = useState<Reporte | null>(null);
+  const [reporte, setReporte] = useState<GuideReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -62,8 +21,8 @@ const AdminReportDetail: React.FC = () => {
       try {
         const res = await getAdminReport(id);
         setReporte(res.data);
-      } catch {
-        toast.error('Error al cargar el reporte');
+      } catch (err: unknown) {
+        toast.error(getApiErrorMessage(err, 'Error al cargar el reporte'));
       } finally {
         setLoading(false);
       }
@@ -71,14 +30,14 @@ const AdminReportDetail: React.FC = () => {
     void load();
   }, [id]);
 
-  const handleUpdateEstado = async (nuevoEstado: Reporte['estado']) => {
+  const handleUpdateEstado = async (nuevoEstado: ReporteEstado) => {
     if (!reporte) return;
     try {
       const res = await updateAdminReport(reporte.id, { estado: nuevoEstado });
       setReporte(prev => (prev ? { ...prev, estado: res.data.estado } : res.data));
       toast.success(`Reporte marcado como ${nuevoEstado}`);
-    } catch {
-      toast.error('Error al actualizar el estado del reporte');
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'Error al actualizar el estado del reporte'));
     }
   };
 
@@ -95,71 +54,13 @@ const AdminReportDetail: React.FC = () => {
       toast.success('Guía eliminada correctamente');
       navigate('/admin/reportes');
     } catch (err: unknown) {
-      const msg = axios.isAxiosError(err)
-        ? (err.response?.data as { message?: string } | undefined)?.message || err.message
-        : 'Error desconocido';
-      toast.error(`Error al eliminar la guía: ${msg}`);
+      toast.error(`Error al eliminar la guía: ${getApiErrorMessage(err)}`);
       setConfirmDelete(false);
     }
   };
 
   if (loading) return <div className="p-6">Cargando...</div>;
   if (!reporte) return <div className="p-6">Reporte no encontrado</div>;
-
-  const renderSection = (section: GuideSection) => {
-    switch (section.type) {
-      case 'text':
-        return (
-          <div key={section.id} className="prose prose-invert prose-guide max-w-none text-[var(--color-text-primary)] mb-4">
-            <ReactMarkdown>{section.content || ''}</ReactMarkdown>
-          </div>
-        );
-      case 'image': {
-        const imageSrc = section.image_path ? buildStorageUrl(section.image_path) : null;
-        return (
-          <div key={section.id} className="my-4 flex justify-center">
-            {imageSrc ? (
-              <img
-                src={imageSrc}
-                alt="Sección de la guía"
-                className="max-w-full h-auto rounded-lg border border-[var(--color-accent)] md:max-w-xl lg:max-w-2xl"
-                onError={(event) => {
-                  if (!section.image_path) return;
-                  const fallback = `${API_ORIGIN}/storage/${section.image_path.replace(/^\/+/, '')}`;
-                  if (event.currentTarget.src !== fallback) {
-                    event.currentTarget.src = fallback;
-                  } else {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.style.display = 'none';
-                  }
-                }}
-              />
-            ) : (
-              <div className="text-sm text-[var(--color-text-secondary)] italic">Imagen no disponible</div>
-            )}
-          </div>
-        );
-      }
-      case 'video': {
-        const embedUrl = section.content ? getYoutubeEmbedUrl(section.content) : null;
-        return embedUrl ? (
-          <div key={section.id} className="my-4 aspect-video">
-            <iframe
-              className="w-full h-full rounded-lg border border-[var(--color-accent)]"
-              src={embedUrl}
-              title="Video de la guía"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-          </div>
-        ) : (
-          <p key={section.id} className="text-red-400">Video no válido: {section.content}</p>
-        );
-      }
-      default:
-        return <p key={section.id}>Tipo de sección desconocido</p>;
-    }
-  };
 
   return (
     <div>
@@ -208,7 +109,9 @@ const AdminReportDetail: React.FC = () => {
 
             <div className="guide-content-sections space-y-4">
               {reporte.guia.sections && reporte.guia.sections.length > 0 ? (
-                reporte.guia.sections.map(renderSection)
+                reporte.guia.sections.map(section => (
+                  <GuideSectionRenderer key={section.id} section={section} />
+                ))
               ) : (
                 <p className="text-[var(--color-text-secondary)]">Esta guía no tiene contenido visible.</p>
               )}
