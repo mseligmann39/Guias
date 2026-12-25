@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/context/api';
 import { useAuth } from '@/context/AuthContext';
 import Header from '../components/layout/Header';
@@ -23,19 +23,19 @@ interface GuideSectionState {
 
 const CreateGuidePage: React.FC = () => {
   const { guideId } = useParams<{ guideId?: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, loading: userLoading } = useAuth();
+  const isEditMode = Boolean(guideId);
 
   const [title, setTitle] = useState<string>('');
-  const [gameId, setGameId] = useState<string>('');
+  const [gameId, setGameId] = useState<string>(() => (isEditMode ? '' : searchParams.get('gameId') || ''));
   const [sections, setSections] = useState<GuideSectionState[]>([]);
 
   const [videoGames, setVideoGames] = useState<Game[]>([]);
-  // const [message, setMessage] = useState<string>(''); // Removed in favor of toast
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const isEditMode = Boolean(guideId);
 
   // --- FIN: NUEVOS TIPOS Y ESTADOS ---
 

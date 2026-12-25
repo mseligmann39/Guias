@@ -19,7 +19,10 @@ class GuideController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Guide::query()->with('user', 'game');
+        $query = Guide::query()
+            ->with('user', 'game')
+            ->withAvg('ratings', 'rating')
+            ->withCount('ratings');
 
         if ($request->has('game_id')) {
             $query->where('game_id', $request->game_id);
@@ -32,8 +35,7 @@ class GuideController extends Controller
 
         $sort = $request->input('sort', 'newest');
         if ($sort === 'rating_desc') {
-            $query->withAvg('ratings', 'rating')
-                ->orderByDesc('ratings_avg_rating');
+            $query->orderByDesc('ratings_avg_rating');
         } else {
             $query->orderByDesc('created_at');
         }
