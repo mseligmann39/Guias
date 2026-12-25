@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreGuideRequest;
+use App\Http\Requests\UpdateGuideRequest;
 use App\Models\Guide;
-use App\Models\GuideSection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class GuideController extends Controller
@@ -46,17 +48,9 @@ class GuideController extends Controller
     /**
      * Almacena una nueva guía con secciones.
      */
-    public function store(Request $request)
+    public function store(StoreGuideRequest $request)
     {
-        $validatedData = $request->validate([
-            'title' => 'required|string|max:255|unique:guides,title',
-            'game_id' => 'required|exists:games,id',
-            'sections' => 'required|array|min:1',
-            'sections.*.order' => 'required|integer',
-            'sections.*.type' => 'required|in:text,image,video',
-            'sections.*.content' => 'nullable|string',
-            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
-        ]);
+        $validatedData = $request->validated();
 
         $guide = DB::transaction(function () use ($request, $validatedData) {
 
@@ -170,22 +164,9 @@ class GuideController extends Controller
     /**
      * Actualiza una guía.
      */
-    public function update(Request $request, Guide $guide)
+    public function update(UpdateGuideRequest $request, Guide $guide)
     {
-        if ($guide->user_id !== Auth::id()) {
-            return response()->json(['message' => 'No autorizado'], 403);
-        }
-
-        $validatedData = $request->validate([
-            'title' => 'required|string|max:255|unique:guides,title,' . $guide->id,
-            'game_id' => 'required|exists:games,id',
-            'sections' => 'required|array|min:1',
-            'sections.*.order' => 'required|integer',
-            'sections.*.type' => 'required|in:text,image,video',
-            'sections.*.content' => 'nullable|string',
-            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'sections.*.image_path' => 'nullable|string|max:500',
-        ]);
+        $validatedData = $request->validated();
 
         $existingImagePaths = $guide->sections()
             ->whereNotNull('image_path')
@@ -256,9 +237,7 @@ class GuideController extends Controller
      */
     public function destroy(Guide $guide)
     {
-        if ($guide->user_id !== Auth::id()) {
-            return response()->json(['message' => 'No autorizado'], 403);
-        }
+        Gate::authorize('delete', $guide);
 
         foreach ($guide->sections as $section) {
             if ($section->image_path) {

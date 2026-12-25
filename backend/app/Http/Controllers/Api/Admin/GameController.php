@@ -3,23 +3,17 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreGameRequest;
+use App\Http\Requests\UpdateGameRequest;
 use App\Models\Game;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
 class GameController extends Controller
 {
-    /**
-     * Almacena un nuevo juego (manualmente).
-     */
-    public function store(Request $request)
+    public function store(StoreGameRequest $request): JsonResponse
     {
-        $validatedData = $request->validate([
-            'title' => 'required|string|max:255|unique:games,title',
-            'description' => 'required|string',
-            'cover_image_url' => 'nullable|url',
-            'release_date' => 'nullable|date',
-        ]);
+        $validatedData = $request->validated();
 
         $game = Game::create([
             'title' => $validatedData['title'],
@@ -29,43 +23,22 @@ class GameController extends Controller
             'release_date' => $validatedData['release_date'] ?? null,
         ]);
 
-        return response()->json($game, 201); // 201 = Created
+        return response()->json($game, 201);
     }
 
-    /**
-     * Actualiza un juego existente (ej. para traducir descripciones).
-     */
-    public function update(Request $request, Game $game)
+    public function update(UpdateGameRequest $request, Game $game): JsonResponse
     {
-        $validatedData = $request->validate([
-            'title' => 'required|string|max:255|unique:games,title,' . $game->id,
-            'description' => 'required|string',
-            'cover_image_url' => 'nullable|url',
-            'release_date' => 'nullable|date',
-        ]);
-
-        // Si el título cambia, actualiza el slug
-        if ($request->has('title')) {
-            $validatedData['slug'] = Str::slug($validatedData['title']);
-        }
+        $validatedData = $request->validated();
+        $validatedData['slug'] = Str::slug($validatedData['title']);
 
         $game->update($validatedData);
 
-        return response()->json($game); // Devuelve el juego actualizado
+        return response()->json($game);
     }
 
-    /**
-     * Elimina un juego.
-     */
-  public function destroy(Game $game)
+    public function destroy(Game $game): JsonResponse
     {
-        // 1. ANTES de borrar el juego, actualiza todas sus guías
-        //    y pon su 'game_id' a null.
-        // Esto asume que tienes la relación 'guides' en tu modelo 'Game'.
         $game->guides()->update(['game_id' => null]);
-
-        // 2. AHORA que no hay guías apuntando a este juego,
-        //    puedes eliminarlo de forma segura.
         $game->delete();
 
         return response()->json(null, 204);

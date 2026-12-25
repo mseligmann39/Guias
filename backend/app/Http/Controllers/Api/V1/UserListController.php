@@ -3,33 +3,19 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateGuideListStatusRequest;
 use App\Models\Guide;
-use App\Models\GuideUser; // <- ¡ASEGÚRATE DE TENER ESTA!
+use App\Models\GuideUser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth; // <- ¡Y ESTA!
-use Illuminate\Validation\Rule; // <- ¡Y SOBRE TODO ESTA!
 
 class UserListController extends Controller
 {
-    /**
-     * Actualiza el estado de una guía para el usuario autenticado.
-     */
-    public function update(Request $request, Guide $guide)
+    public function update(UpdateGuideListStatusRequest $request, Guide $guide): JsonResponse
     {
-        $validated = $request->validate([
-            // Validamos que los campos sean del tipo correcto si existen
-            'is_favorite' => 'sometimes|boolean',
-            'progress_status' => [
-                'sometimes',
-                'nullable',
-                Rule::in(['todo', 'completed'])
-            ],
-        ]);
+        $validated = $request->validated();
+        $user = $request->user();
 
-        $user = Auth::user();
-
-        // Usamos 'updateOrCreate' para la elegancia
-        // Busca por user_id y guide_id, y actualiza/crea con 'validated'
         $listEntry = GuideUser::updateOrCreate(
             [
                 'user_id' => $user->id,
@@ -38,26 +24,22 @@ class UserListController extends Controller
             $validated
         );
 
-        // Si una entrada se queda sin estados, la borramos para limpiar la BD
-        if ($listEntry->is_favorite == false && $listEntry->progress_status == null) {
+        if ($listEntry->is_favorite == false && $listEntry->progress_status === null) {
             $listEntry->delete();
+
             return response()->json(['message' => 'Guide removed from lists'], 200);
         }
 
         return response()->json($listEntry, 200);
     }
 
-    /**
-     * Devuelve las guías guardadas por el usuario, separadas por lista.
-     */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        $user = Auth::user();
+        $user = $request->user();
 
-        // Cargamos las guías CON los datos del juego (para las Cards)
         $favorites = $user->savedGuides()
             ->wherePivot('is_favorite', true)
-            ->with('game') // ¡Eficiente!
+            ->with('game')
             ->get();
 
         $todo = $user->savedGuides()
