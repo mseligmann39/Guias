@@ -61,12 +61,13 @@ erDiagram
 ### 2.2 Superficie API actual (`backend/routes/api.php`)
 
 - **Públicas:**
-  - `POST /api/register`, `POST /api/login`
+  - `POST /api/register`, `POST /api/login` *(rate-limited `throttle:10,1`)*
   - `GET /api/games`, `GET /api/games/{game}`
   - `GET /api/categories`, `GET /api/categories/{category}`
   - `GET /api/guides`, `GET /api/guides/popular`, `GET /api/guides/user/{userId}`, `GET /api/guides/{guide}`
-  - `GET /api/search?q=...`
-  - `POST /api/guias/{guide}/reporte` *(anónimo o autenticado)*
+  - `GET /api/users/{user}` *(perfil público vía `UserPublicResource`, sin email)*
+  - `GET /api/search?q=...` *(rate-limited `throttle:30,1`, `min:3`, `max:100`)*
+  - `POST /api/guides/{guide}/reports` *(alias legado: `/api/guias/{guide}/reporte`; anónimo o autenticado, `throttle:10,1`)*
 - **Autenticadas (`auth:sanctum`):**
   - `POST /api/logout`, `GET /api/me`
   - `GET /api/user`, `PUT /api/user/profile`, `GET /api/user/my-lists`
@@ -75,9 +76,9 @@ erDiagram
   - `POST /api/guides/{guide}/comments`, `DELETE /api/comments/{comment}`
   - `POST /api/guides/{guide}/ratings`
 - **Admin (`auth:sanctum` + `admin`):**
-  - `POST/PUT/DELETE /api/admin/games/{game?}`
+  - `POST /api/admin/games`, `PUT /api/admin/games/{game}`, `DELETE /api/admin/games/{game}`
   - `GET /api/admin/guides`, `DELETE /api/admin/guides/{guide}`
-  - `GET/PUT /api/admin/reportes/{reporte?}`
+  - `GET /api/admin/reports`, `GET /api/admin/reports/{reporte}`, `PUT /api/admin/reports/{reporte}` *(alias legados: `/api/admin/reportes`, `/api/admin/reportes/{reporte}`)*
   - `GET /api/admin/users`, `DELETE /api/admin/users/{user}`
 
 ### 2.3 Arquitectura objetivo en Backend (Fase 2)

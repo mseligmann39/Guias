@@ -16,8 +16,8 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 | Fase | Objetivo | Estado |
 | :--- | :--- | :--- |
-| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Completada en `fix/phase-1-stabilization` (pendiente de push y validación CI) |
-| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`) | Avanzada en `refactor/phase-2-architecture` (`ISS-020` y `ISS-021` pendientes de `npm` local) |
+| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Auditada, corregida y fusionada en `master` *(CI remoto bloqueado por facturación de cuenta GitHub)* |
+| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`) | Auditada, corregida y fusionada en `master` (`ISS-020` y `ISS-021` pendientes de `npm` local o CI desbloqueado) |
 | **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Pendiente |
 | **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo |
 
@@ -328,7 +328,14 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 > **Protocolo para agentes:** Cuando detectes una oportunidad de mejora (rendimiento, seguridad, UX, DX, SEO, código duplicado) que no encaje en la issue actual, añádela aquí o en la fase correspondiente con el siguiente ID correlativo (`ISS-033`, `ISS-034`...) incluyendo: **Prioridad**, **Área**, **Origen: `[IA]`**, **Justificación breve** y **Criterios de aceptación**.
 
-- *(Sin propuestas adicionales aún — se irá nutriendo al completar cada fase).*
+### [ ] `ISS-033` — Habilitar `typescript-eslint` sobre `.ts`/`.tsx` en `eslint.config.js`
+- **Prioridad:** `P2` | **Área:** `Testing/CI` | **Origen:** `[IA]`
+- **Archivos afectados:** `frontend/eslint.config.js`, `frontend/package.json`, `frontend/package-lock.json`
+- **Problema / Oportunidad:** `frontend/eslint.config.js` solo analiza `files: ['**/*.{js,jsx}']` y `typescript-eslint` no está instalado, por lo que `npm run lint` omite el 100% de `frontend/src/**/*.{ts,tsx}`.
+- **Criterios de aceptación:**
+  - Instalar `typescript-eslint` y actualizar `package-lock.json` cuando haya entorno `npm` disponible.
+  - Configurar `files: ['**/*.{ts,tsx}']` en `frontend/eslint.config.js` con las reglas recomendadas de React Hooks y TypeScript.
+  - Verificar que `npm run lint` pasa sin errores sobre todo `frontend/src/`.
 
 ---
 
