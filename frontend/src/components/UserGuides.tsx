@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom"; // Importa Link
 import api from "@/context/api";
-import { useAuth } from '@/context/auth'; 
+import { useAuth } from '@/context/AuthContext'; 
 import type { Guide } from '@/types';
 // No necesitas otro Link, ya estaba importado arriba
 

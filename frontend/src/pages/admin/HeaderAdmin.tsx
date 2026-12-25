@@ -6,7 +6,7 @@ const HeaderAdmin: React.FC = () => {
       <div className="flex items-center gap-4">
         <Link 
           to="/admin" 
-          className="px-4 py-2 bg-[var(--color-accent)] text-[var(--color-bg)] rounded font-medium transition-all hover:bg-[var(--color-accent-hover)]"
+          className="px-4 py-2 bg-[var(--color-accent)] text-[var(--color-text-primary)] rounded font-medium transition-all hover:bg-[var(--color-accent-hover)]"
         >
           ← Volver al Panel
         </Link>

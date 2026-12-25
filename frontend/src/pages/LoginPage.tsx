@@ -1,5 +1,5 @@
 import { useState, FormEvent } from 'react';
-import { useAuth } from '../context/auth';
+import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import MainLogo from '../components/layout/MainLogo';
 

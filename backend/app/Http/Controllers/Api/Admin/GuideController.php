@@ -43,8 +43,10 @@ class GuideController extends Controller
             $query->where('game_id', $request->game_id);
         }
 
+        $perPage = min(max((int) $request->get('per_page', 20), 1), 50);
+
         $guides = $query->orderBy('created_at', 'desc')
-                        ->paginate($request->get('per_page', 20));
+            ->paginate($perPage);
 
         return response()->json($guides);
     }

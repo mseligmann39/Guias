@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
 import Header from '../components/layout/Header';
-import { getGuides } from '../context/api';
+import api, { getGuides } from '../context/api';
 
 // Definición de interfaces para tipos estrictos
 interface Category {
@@ -15,6 +14,8 @@ interface Guide {
   title: string;
   slug: string;
   rating?: number;
+  ratings_avg_rating?: number | string | null;
+  ratings_count?: number;
   created_at: string;
   user: {
     id: number;
@@ -40,14 +41,14 @@ function GameDetailPage() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'rating_desc'>('newest');
 
   useEffect(() => {
-    const gameURL = `${import.meta.env.VITE_API_BASE_URL}games/${id}`;
+    if (!id) return;
 
-    axios.get<Game>(gameURL)
+    api.get<Game>(`/games/${id}`)
       .then(response => {
         setGame(response.data);
       })
       .catch(error => {
-        console.error("Error al cargar los detalles del juego:", error);
+        console.error('Error al cargar los detalles del juego:', error);
         setGame(null);
       })
       .finally(() => {
@@ -141,34 +142,40 @@ function GameDetailPage() {
             </div>
           ) : guides.length > 0 ? (
             <div className="space-y-4">
-              {guides.map(guide => (
-                <Link
-                  key={guide.id}
-                  to={`/guides/${guide.id}`}
-                  className="block p-4 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors duration-200 border border-gray-700"
-                >
-                  <h3 className="text-xl font-medium text-white mb-1">{guide.title}</h3>
-                  <div className="flex items-center text-sm text-gray-400">
-                    <span>Por {guide.user?.name || 'Usuario desconocido'}</span>
-                    <span className="mx-2">•</span>
-                    <span>{new Date(guide.created_at).toLocaleDateString()}</span>
-                    {guide.rating !== undefined && (
-                      <>
-                        <span className="mx-2">•</span>
-                        <span className="text-yellow-400">
-                          {guide.rating.toFixed(1)} ★
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </Link>
-              ))}
+              {guides.map(guide => {
+                const rawAvg = guide.ratings_avg_rating ?? guide.rating;
+                const avgRating = rawAvg !== null && rawAvg !== undefined ? Number(rawAvg) : null;
+
+                return (
+                  <Link
+                    key={guide.id}
+                    to={`/guides/${guide.id}`}
+                    className="block p-4 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors duration-200 border border-gray-700"
+                  >
+                    <h3 className="text-xl font-medium text-white mb-1">{guide.title}</h3>
+                    <div className="flex items-center text-sm text-gray-400">
+                      <span>Por {guide.user?.name || 'Usuario desconocido'}</span>
+                      <span className="mx-2">•</span>
+                      <span>{new Date(guide.created_at).toLocaleDateString()}</span>
+                      {avgRating !== null && !Number.isNaN(avgRating) && avgRating > 0 && (
+                        <>
+                          <span className="mx-2">•</span>
+                          <span className="text-yellow-400">
+                            {avgRating.toFixed(1)} ★
+                            {guide.ratings_count ? ` (${guide.ratings_count})` : ''}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           ) : (
             <div className="text-center py-8">
               <p className="text-[var(--color-text-secondary)]">No se encontraron guías para este juego.</p>
               <Link
-                to="/guides/new"
+                to={`/guides/create?gameId=${game.id}`}
                 className="inline-block mt-4 bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded transition-colors"
               >
                 Crear la primera guía

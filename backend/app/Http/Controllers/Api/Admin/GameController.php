@@ -25,8 +25,8 @@ class GameController extends Controller
             'title' => $validatedData['title'],
             'slug' => Str::slug($validatedData['title']),
             'description' => $validatedData['description'],
-            'cover_image_url' => $validatedData['cover_image_url'],
-            'release_date' => $validatedData['release_date'],
+            'cover_image_url' => $validatedData['cover_image_url'] ?? null,
+            'release_date' => $validatedData['release_date'] ?? null,
         ]);
 
         return response()->json($game, 201); // 201 = Created

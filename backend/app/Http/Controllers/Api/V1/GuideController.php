@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class GuideController extends Controller
 {
@@ -18,7 +19,10 @@ class GuideController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Guide::query()->with('user', 'game');
+        $query = Guide::query()
+            ->with('user', 'game')
+            ->withAvg('ratings', 'rating')
+            ->withCount('ratings');
 
         if ($request->has('game_id')) {
             $query->where('game_id', $request->game_id);
@@ -31,8 +35,7 @@ class GuideController extends Controller
 
         $sort = $request->input('sort', 'newest');
         if ($sort === 'rating_desc') {
-            $query->withAvg('ratings', 'rating')
-                ->orderByDesc('ratings_avg_rating');
+            $query->orderByDesc('ratings_avg_rating');
         } else {
             $query->orderByDesc('created_at');
         }
@@ -180,33 +183,41 @@ class GuideController extends Controller
             'sections.*.order' => 'required|integer',
             'sections.*.type' => 'required|in:text,image,video',
             'sections.*.content' => 'nullable|string',
-            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'sections.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'sections.*.image_path' => 'nullable|string|max:500',
         ]);
 
-        DB::transaction(function () use ($request, $guide, $validatedData) {
+        $existingImagePaths = $guide->sections()
+            ->whereNotNull('image_path')
+            ->pluck('image_path')
+            ->all();
 
+        $keptImagePaths = [];
+        foreach ($request->input('sections', []) as $index => $sectionData) {
+            if (($sectionData['type'] ?? null) === 'image' && ! empty($sectionData['image_path']) && ! $request->hasFile("sections.$index.image")) {
+                $submittedPath = (string) $sectionData['image_path'];
+
+                if (! in_array($submittedPath, $existingImagePaths, true)) {
+                    throw ValidationException::withMessages([
+                        "sections.$index.image_path" => ['La ruta de imagen proporcionada no pertenece a esta guía.'],
+                    ]);
+                }
+
+                $keptImagePaths[] = $submittedPath;
+            }
+        }
+
+        DB::transaction(function () use ($request, $guide, $validatedData, $existingImagePaths, $keptImagePaths) {
             $guide->update([
                 'title' => $validatedData['title'],
                 'slug' => Str::slug($validatedData['title']),
                 'game_id' => $validatedData['game_id'],
             ]);
 
-            // Recopilar rutas de imágenes que se deben MANTENER (vienen en la request)
-            $keptImagePaths = [];
-            foreach ($request->input('sections') as $sectionData) {
-                if (isset($sectionData['image_path']) && !empty($sectionData['image_path'])) {
-                    $keptImagePaths[] = $sectionData['image_path'];
-                }
-            }
-
-            // Eliminar imágenes antiguas SOLO si no están en la lista de "mantenidas"
-            foreach ($guide->sections as $oldSection) {
-                if ($oldSection->image_path) {
-                    // Si la imagen antigua NO está en la lista de las que se quedan, se borra del disco
-                    if (!in_array($oldSection->image_path, $keptImagePaths)) {
-                         if (Storage::disk('public')->exists($oldSection->image_path)) {
-                            Storage::disk('public')->delete($oldSection->image_path);
-                        }
+            foreach ($existingImagePaths as $oldImagePath) {
+                if (! in_array($oldImagePath, $keptImagePaths, true)) {
+                    if (Storage::disk('public')->exists($oldImagePath)) {
+                        Storage::disk('public')->delete($oldImagePath);
                     }
                 }
             }
@@ -219,13 +230,12 @@ class GuideController extends Controller
 
                 if ($sectionData['type'] === 'image') {
                     if ($request->hasFile("sections.$index.image")) {
-                        // Caso A: Se subió una IMAGEN NUEVA
                         $file = $request->file("sections.$index.image");
                         $imagePath = $file->store('guides_images', 'public');
                         $content = null;
-                    } elseif (!empty($sectionData['image_path'])) {
-                        // Caso B: Se MANTIENE la imagen existente
-                        $imagePath = $sectionData['image_path'];
+                    } elseif (! empty($sectionData['image_path'])) {
+                        $imagePath = (string) $sectionData['image_path'];
+                        $content = null;
                     }
                 }
 
@@ -268,10 +278,12 @@ class GuideController extends Controller
      */
     public function popular(Request $request)
     {
-        $limit = $request->input('limit', 5);
+        $limit = min(max((int) $request->input('limit', 5), 1), 20);
+
         return Guide::query()
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
+            ->withCount('ratings')
             ->orderByDesc('ratings_avg_rating')
             ->take($limit)
             ->get();

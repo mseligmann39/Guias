@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getAdminReport, updateAdminReport } from '@/context/api';
-import api from '@/context/api';
-import HeaderAdmin from './HeaderAdmin';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
+import api, { getAdminReport, updateAdminReport } from '@/context/api';
+import HeaderAdmin from './HeaderAdmin';
 import { API_ORIGIN, buildStorageUrl } from '@/config';
-import { GuideSection } from '@/types';
+import type { GuideSection } from '@/types';
 
-interface UserSummary { id: number; name: string }
-interface UserSummary { id: number; name: string }
+interface UserSummary {
+  id: number;
+  name: string;
+}
+
 interface GuideSummary {
   id: number;
   title: string;
@@ -29,11 +33,27 @@ interface Reporte {
   created_at: string;
 }
 
+const getYoutubeEmbedUrl = (url: string): string | null => {
+  let videoId: string | null = null;
+  try {
+    const urlObj = new URL(url);
+    if (urlObj.hostname === 'www.youtube.com' || urlObj.hostname === 'youtube.com') {
+      videoId = urlObj.searchParams.get('v');
+    } else if (urlObj.hostname === 'youtu.be') {
+      videoId = urlObj.pathname.substring(1);
+    }
+  } catch {
+    return null;
+  }
+  return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+};
+
 const AdminReportDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [reporte, setReporte] = useState<Reporte | null>(null);
   const [loading, setLoading] = useState(true);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -42,9 +62,8 @@ const AdminReportDetail: React.FC = () => {
       try {
         const res = await getAdminReport(id);
         setReporte(res.data);
-      } catch (err) {
-        console.error(err);
-        alert('Error al cargar el reporte');
+      } catch {
+        toast.error('Error al cargar el reporte');
       } finally {
         setLoading(false);
       }
@@ -56,62 +75,47 @@ const AdminReportDetail: React.FC = () => {
     if (!reporte) return;
     try {
       const res = await updateAdminReport(reporte.id, { estado: nuevoEstado });
-      setReporte(res.data);
-    } catch (err) {
-      console.error(err);
-      alert('Error al actualizar el estado');
+      setReporte(prev => (prev ? { ...prev, estado: res.data.estado } : res.data));
+      toast.success(`Reporte marcado como ${nuevoEstado}`);
+    } catch {
+      toast.error('Error al actualizar el estado del reporte');
     }
   };
 
   const handleDeleteGuide = async () => {
     if (!reporte) return;
-    if (!confirm('¿Eliminar la guía asociada? Esta acción es irreversible.')) return;
+
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
+
     try {
       await api.delete(`/admin/guides/${reporte.guide_id}`);
-      // Optionally mark reporte as revisado
-      await updateAdminReport(reporte.id, { estado: 'revisado' });
-      alert('Guía eliminada correctamente');
+      toast.success('Guía eliminada correctamente');
       navigate('/admin/reportes');
-    } catch (err: any) {
-      console.error(err);
-      alert('Error al eliminar la guía: ' + (err.response?.data?.message || err.message));
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err)
+        ? (err.response?.data as { message?: string } | undefined)?.message || err.message
+        : 'Error desconocido';
+      toast.error(`Error al eliminar la guía: ${msg}`);
+      setConfirmDelete(false);
     }
   };
 
   if (loading) return <div className="p-6">Cargando...</div>;
   if (!reporte) return <div className="p-6">Reporte no encontrado</div>;
 
-  const getYoutubeEmbedUrl = (url: string): string | null => {
-    let videoId = null;
-    try {
-      const urlObj = new URL(url);
-      if (urlObj.hostname === 'www.youtube.com' || urlObj.hostname === 'youtube.com') {
-        videoId = urlObj.searchParams.get('v');
-      } else if (urlObj.hostname === 'youtu.be') {
-        videoId = urlObj.pathname.substring(1);
-      }
-    } catch (e) {
-      console.error('URL de video no válida:', url);
-      return null;
-    }
-    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
-  };
-
   const renderSection = (section: GuideSection) => {
-    const buildImageSrc = () => {
-      if (!section.image_path) return null;
-      return buildStorageUrl(section.image_path);
-    };
-
     switch (section.type) {
       case 'text':
         return (
-          <div key={section.id} className="prose prose-invert max-w-none text-[var(--color-text-primary)] mb-4">
+          <div key={section.id} className="prose prose-invert prose-guide max-w-none text-[var(--color-text-primary)] mb-4">
             <ReactMarkdown>{section.content || ''}</ReactMarkdown>
           </div>
         );
       case 'image': {
-        const imageSrc = buildImageSrc();
+        const imageSrc = section.image_path ? buildStorageUrl(section.image_path) : null;
         return (
           <div key={section.id} className="my-4 flex justify-center">
             {imageSrc ? (
@@ -136,7 +140,7 @@ const AdminReportDetail: React.FC = () => {
           </div>
         );
       }
-      case 'video':
+      case 'video': {
         const embedUrl = section.content ? getYoutubeEmbedUrl(section.content) : null;
         return embedUrl ? (
           <div key={section.id} className="my-4 aspect-video">
@@ -151,6 +155,7 @@ const AdminReportDetail: React.FC = () => {
         ) : (
           <p key={section.id} className="text-red-400">Video no válido: {section.content}</p>
         );
+      }
       default:
         return <p key={section.id}>Tipo de sección desconocido</p>;
     }
@@ -160,16 +165,26 @@ const AdminReportDetail: React.FC = () => {
     <div>
       <HeaderAdmin />
       <div className="max-w-5xl mx-auto p-6 text-[var(--color-text-primary)]">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <h1 className="text-2xl font-bold">Reporte #{reporte.id}</h1>
-          <div className="flex gap-3">
-            <button onClick={() => handleUpdateEstado('revisado')} className="px-3 py-2 bg-green-600 rounded text-[var(--color-bg)]">Marcar revisado</button>
-            <button onClick={() => handleUpdateEstado('ignorado')} className="px-3 py-2 bg-gray-600 rounded text-[var(--color-bg)]">Ignorar</button>
-            <button onClick={handleDeleteGuide} className="px-3 py-2 bg-red-600 rounded text-[var(--color-bg)]">Eliminar guía</button>
+          <div className="flex flex-wrap gap-3">
+            <button onClick={() => handleUpdateEstado('revisado')} className="px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-white font-medium">
+              Marcar revisado
+            </button>
+            <button onClick={() => handleUpdateEstado('ignorado')} className="px-3 py-2 bg-gray-600 hover:bg-gray-700 rounded text-white font-medium">
+              Ignorar
+            </button>
+            <button
+              onClick={handleDeleteGuide}
+              onMouseLeave={() => setConfirmDelete(false)}
+              className={`px-3 py-2 rounded text-white font-medium ${confirmDelete ? 'bg-red-800 hover:bg-red-900' : 'bg-red-600 hover:bg-red-700'}`}
+            >
+              {confirmDelete ? 'Confirmar eliminación irreversible' : 'Eliminar guía'}
+            </button>
           </div>
         </div>
 
-        <div className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded p-4">
+        <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded p-4">
           <div className="mb-3">
             <strong>Guía:</strong> {reporte.guia ? reporte.guia.title : `#${reporte.guide_id}`}
           </div>
@@ -181,8 +196,10 @@ const AdminReportDetail: React.FC = () => {
         </div>
 
         {reporte.guia && (
-          <div className="mt-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded p-6">
-            <h2 className="text-xl font-bold mb-4 border-b border-[var(--color-border)] pb-2">Contenido de la Guía: {reporte.guia.title}</h2>
+          <div className="mt-8 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded p-6">
+            <h2 className="text-xl font-bold mb-4 border-b border-[var(--color-border)] pb-2">
+              Contenido de la Guía: {reporte.guia.title}
+            </h2>
 
             <div className="mb-4 text-sm text-[var(--color-text-secondary)]">
               {reporte.guia.game && <span className="mr-4">Juego: {reporte.guia.game.title}</span>}

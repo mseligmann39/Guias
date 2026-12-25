@@ -26,9 +26,10 @@ class UserController extends Controller
             });
         }
 
-        // 5. Paginar el resultado de la consulta
+        $perPage = min(max((int) $request->get('per_page', 50), 1), 50);
+
         $users = $query->orderBy('name', 'asc')
-                       ->paginate($request->get('per_page', 50));
+            ->paginate($perPage);
 
         return response()->json($users); // <-- 6. Devolver el JSON
     }

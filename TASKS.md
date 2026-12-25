@@ -16,8 +16,8 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 | Fase | Objetivo | Estado |
 | :--- | :--- | :--- |
-| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011`) | En cola (siguiente) |
-| **Fase 2** | Arquitectura profesional, diseño consistente, tests y CI/CD (`ISS-012` a `ISS-022`) | Pendiente |
+| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Completada en `fix/phase-1-stabilization` (pendiente de push y validación CI) |
+| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`, salvo `ISS-019` completada) | Siguiente |
 | **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Pendiente |
 | **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo |
 
@@ -27,7 +27,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 > **Meta:** Eliminar riesgos de seguridad, limpiar archivos basura/sensibles y dejar la aplicación funcionando sin bugs rotos tanto en local como en producción.
 
-### [ ] `ISS-001` — Limpieza de archivos sensibles y basura del repositorio
+### [x] `ISS-001` — Limpieza de archivos sensibles y basura del repositorio
 - **Prioridad:** `P0` | **Área:** `Repo/Infra` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `backend/backend.zip` (~8.2 MB)
@@ -40,7 +40,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Verificar que `.gitignore` raíz y `backend/.gitignore` cubren estos patrones.
   - Documentar en un comentario/nota al propietario si conviene rotar `APP_KEY` / sesiones y opcionalmente purgar historial (no hacer force-push sin autorización).
 
-### [ ] `ISS-002` — Corregir vulnerabilidad de `image_path` arbitrario en `GuideController::update`
+### [x] `ISS-002` — Corregir vulnerabilidad de `image_path` arbitrario en `GuideController::update`
 - **Prioridad:** `P0` | **Área:** `Backend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `backend/app/Http/Controllers/Api/V1/GuideController.php` (líneas 186-234)
@@ -50,7 +50,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Validar que cualquier `image_path` conservado en el request esté estrictamente dentro de esa lista blanca (rechazar o ignorar cualquier otra ruta).
   - Añadir test de regresión en PHPUnit demostrando que un usuario no puede apropiarse ni borrar la imagen de otra guía.
 
-### [ ] `ISS-003` — Unificar la estrategia de autenticación y eliminar código/logs inseguros
+### [x] `ISS-003` — Unificar la estrategia de autenticación y eliminar código/logs inseguros
 - **Prioridad:** `P0` | **Área:** `Fullstack` | **Dependencia:** Confirmar `ADR-001` (tiene opción recomendada por defecto)
 - **Archivos afectados:**
   - `backend/app/Http/Controllers/AuthController.php` (eliminar — sin uso)
@@ -67,7 +67,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Añadir interceptor de respuesta Axios para manejar `401` limpiando sesión local de forma segura.
   - Añadir tests backend de login, registro, `/me` y logout coherentes con la estrategia elegida.
 
-### [ ] `ISS-004` — Hardening de API: rate limiting, límites de paginación, CORS por `.env` y cambio de contraseña seguro
+### [x] `ISS-004` — Hardening de API: rate limiting, límites de paginación, CORS por `.env` y cambio de contraseña seguro
 - **Prioridad:** `P0` | **Área:** `Backend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `backend/routes/api.php`
@@ -89,7 +89,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Requerir `current_password` cuando se cambie contraseña (o email) en `UserController::update`; eliminar `\Log::info` y código muerto en `UserController`.
   - Eliminar rutas duplicadas de `PUT`/`DELETE` `/guides/{guide}` en `routes/api.php`.
 
-### [ ] `ISS-005` — Corregir error 404 al eliminar una guía desde el detalle de un reporte
+### [x] `ISS-005` — Corregir error 404 al eliminar una guía desde el detalle de un reporte
 - **Prioridad:** `P1` | **Área:** `Fullstack` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `frontend/src/pages/admin/AdminReportDetail.tsx` (líneas 64-76)
@@ -101,7 +101,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Eliminar la declaración duplicada `interface UserSummary` en líneas 10-11.
   - Cubrir el flujo con test de regresión en backend.
 
-### [ ] `ISS-006` — Corregir bugs de configuración de `VITE_API_BASE_URL` y uso de `axios` directo
+### [x] `ISS-006` — Corregir bugs de configuración de `VITE_API_BASE_URL` y uso de `axios` directo
 - **Prioridad:** `P1` | **Área:** `Frontend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `frontend/src/config.ts`
@@ -114,7 +114,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Migrar `HomePage.tsx`, `GameDetailPage.tsx` y cualquier otra llamada suelta al cliente centralizado `api` de `frontend/src/context/api.ts`.
   - Crear `frontend/.env.example` documentando `VITE_API_BASE_URL=http://localhost:8000/api`.
 
-### [ ] `ISS-007` — Corregir enlace roto `/guides/new` y estrellas ocultas en `GameDetailPage`
+### [x] `ISS-007` — Corregir enlace roto `/guides/new` y estrellas ocultas en `GameDetailPage`
 - **Prioridad:** `P1` | **Área:** `Fullstack` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `frontend/src/pages/GameDetailPage.tsx` (líneas 157 y 171)
@@ -126,7 +126,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Corregir enlace a `/guides/create` (y soportar query param `?gameId=` en `CreateGuidePage.tsx`).
   - Incluir siempre `average_rating` y `rating_count` (con `withAvg` y `withCount`, sin N+1) en el listado de guías del backend y mostrarlo correctamente en `GameDetailPage.tsx`.
 
-### [ ] `ISS-008` — Corregir reporte anónimo forzado para usuarios autenticados en `GuideReportController`
+### [x] `ISS-008` — Corregir reporte anónimo forzado para usuarios autenticados en `GuideReportController`
 - **Prioridad:** `P1` | **Área:** `Backend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `backend/app/Http/Controllers/Api/V1/GuideReportController.php` (línea 36)
@@ -135,7 +135,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Usar `$request->user('sanctum')?->id` (o `Auth::guard('sanctum')->id()`).
   - Añadir tests verificando tanto reporte anónimo (`usuario_id = null`) como reporte autenticado (`usuario_id = $user->id`).
 
-### [ ] `ISS-009` — Corregir acceso inseguro a claves opcionales en `Admin\GameController::store`
+### [x] `ISS-009` — Corregir acceso inseguro a claves opcionales en `Admin\GameController::store`
 - **Prioridad:** `P1` | **Área:** `Backend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `backend/app/Http/Controllers/Api/Admin/GameController.php` (líneas 22-29)
@@ -144,7 +144,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Usar `$validatedData['cover_image_url'] ?? null` y `$validatedData['release_date'] ?? null` (y lo mismo en `V1/GameController.php` si sigue en uso).
   - Añadir test creando un juego solo con `title` y `description`.
 
-### [ ] `ISS-010` — Corregir `down()` de la migración `create_guide_users_table`
+### [x] `ISS-010` — Corregir `down()` de la migración `create_guide_users_table`
 - **Prioridad:** `P1` | **Área:** `Backend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `backend/database/migrations/2025_11_10_110558_create_guide_users_table.php`
@@ -153,7 +153,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Corregir `down()` a `Schema::dropIfExists('guide_user')`.
   - Verificar `php artisan migrate:fresh` y `php artisan migrate:rollback`.
 
-### [ ] `ISS-011` — Instalar `@tailwindcss/typography` y corregir variables CSS / clases Tailwind inexistentes
+### [x] `ISS-011` — Corregir variables CSS, `@theme` de Tailwind 4 y estilos Markdown `.prose-guide`
 - **Prioridad:** `P1` | **Área:** `Frontend` | **Origen:** Auditoría inicial
 - **Archivos afectados:**
   - `frontend/package.json`
@@ -228,7 +228,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
     - `AdminTest`: middleware `admin` (403 a usuario normal), CRUD juegos, gestión usuarios (no auto-eliminarse), gestión guías y reportes.
     - `SearchTest`: validación `min:3`, nunca filtra `email` de usuarios.
 
-### [ ] `ISS-019` — Configurar GitHub Actions (CI) y calidad automatizada
+### [x] `ISS-019` — Configurar GitHub Actions (CI) y calidad automatizada *(adelantada a Fase 1)*
 - **Prioridad:** `P1` | **Área:** `Testing/CI`
 - **Alcance:**
   - Crear `.github/workflows/ci.yml` que ejecute en cada push/PR:
@@ -336,4 +336,16 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 | ID | Título | Fase | Fecha | Commit / Rama |
 | :--- | :--- | :--- | :--- | :--- |
-| `INIT-001` | Auditoría completa y creación de base documental agéntica (`AGENTS.md`, `TASKS.md`, `docs/*`) | Preparación | 2026-12-25 | `master` |
+| `INIT-001` | Auditoría completa y creación de base documental agéntica (`AGENTS.md`, `TASKS.md`, `docs/*`) | Preparación | 2026-12-25 | `master` (`fee0e85`) |
+| `ISS-001` | Limpieza de archivos sensibles y temporales (`backend.zip`, `cookies.txt`, diagramas) | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`902624d`) |
+| `ISS-002` | Validación de propiedad de `image_path` en `GuideController::update` + test de regresión | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`89fde13`) |
+| `ISS-003` | Unificación de Sanctum Bearer Tokens puro, multi-dispositivo, expiración e interceptor 401 | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`ec77fbd`) |
+| `ISS-004` | Hardening API (`throttle`, límites `per_page`/`limit`, CORS por ENV, `current_password`) | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`caba8a7`) |
+| `ISS-005` | Corrección 404 al borrar guía desde reporte y migración a `react-hot-toast` | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`62f7384`) |
+| `ISS-006` | Centralización en cliente `api.ts`, fallback `VITE_API_BASE_URL` y `frontend/.env.example` | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`4c3b577`) |
+| `ISS-007` | Enlace `/guides/create?gameId=` y visualización de ratings en `GameDetailPage` | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`ecda4a1`) |
+| `ISS-008` | Lectura de usuario Sanctum en `GuideReportController::store` | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`f776ca6`) |
+| `ISS-009` | Acceso seguro (`?? null`) a campos nullable en creación/edición de juegos | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`7941d2e`) |
+| `ISS-010` | Corrección de `down()` en migración `create_guide_users_table` (`guide_user`) | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`f6b23a3`) |
+| `ISS-011` | Tokens CSS faltantes, `@theme` Tailwind 4, contraste de botones y estilos `.prose-guide` | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` (`0df1853`) |
+| `ISS-019` | GitHub Actions CI (`ci.yml`) + suite de tests de regresión de Fase 1 | Fase 1 | 2026-12-25 | `fix/phase-1-stabilization` |

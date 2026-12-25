@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/context/api';
-import { useAuth } from '@/context/auth';
+import { useAuth } from '@/context/AuthContext';
 import Header from '../components/layout/Header';
 import { buildStorageUrl } from '@/config';
 import toast from 'react-hot-toast';
@@ -23,19 +23,19 @@ interface GuideSectionState {
 
 const CreateGuidePage: React.FC = () => {
   const { guideId } = useParams<{ guideId?: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, loading: userLoading } = useAuth();
+  const isEditMode = Boolean(guideId);
 
   const [title, setTitle] = useState<string>('');
-  const [gameId, setGameId] = useState<string>('');
+  const [gameId, setGameId] = useState<string>(() => (isEditMode ? '' : searchParams.get('gameId') || ''));
   const [sections, setSections] = useState<GuideSectionState[]>([]);
 
   const [videoGames, setVideoGames] = useState<Game[]>([]);
-  // const [message, setMessage] = useState<string>(''); // Removed in favor of toast
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const isEditMode = Boolean(guideId);
 
   // --- FIN: NUEVOS TIPOS Y ESTADOS ---
 
@@ -208,11 +208,8 @@ const CreateGuidePage: React.FC = () => {
       // (Tu manejo de errores está perfecto)
       console.error('Error al guardar la guía:', error);
       if (error?.response?.status === 401) {
-        await api.post('/logout');
         toast.error('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
         navigate('/login', { state: { from: 'session-expired' } });
-      } else if (error?.response?.status === 419) {
-        toast.error('La sesión ha expirado (CSRF). Por favor, recarga la página e intenta de nuevo.');
       } else if (error?.response?.status === 422 && error.response.data?.errors) {
         setErrors(error.response.data.errors as Record<string, string[]>);
         toast.error('Por favor, corrige los errores en el formulario.');

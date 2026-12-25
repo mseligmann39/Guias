@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "@/context/api";
-import { useAuth } from "@/context/auth";
+import { useAuth } from "@/context/AuthContext";
 import type { Guide, Comment as CommentType, GuideSection } from "@/types";
 import ReactMarkdown from "react-markdown";
 import Header from "../components/layout/Header";
@@ -119,7 +119,7 @@ const GuideDetailPage: React.FC = () => {
         return (
           <div
             key={section.id}
-            className="prose prose-invert max-w-none text-[var(--color-text-primary)] mb-4"
+            className="prose prose-invert prose-guide max-w-none text-[var(--color-text-primary)] mb-4"
           >
             <ReactMarkdown>{section.content || ""}</ReactMarkdown>
           </div>

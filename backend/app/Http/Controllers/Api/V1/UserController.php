@@ -3,60 +3,54 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Guide; // Añade este import si no está
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
-    public function update(Request $request)
+    public function update(Request $request): JsonResponse
     {
         $user = Auth::user();
-        
-        if (!$user) {
+
+        if (! $user) {
             return response()->json(['message' => 'No autenticado'], 401);
         }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'password' => 'nullable|string|min:8|confirmed',
-            'profileIcon' => 'required|string|max:8'
+            'current_password' => 'nullable|string',
+            'profileIcon' => 'required|string|max:8',
         ]);
+
+        $isChangingPassword = ! empty($validated['password']);
+        $isChangingEmail = $validated['email'] !== $user->email;
+
+        if ($isChangingPassword || $isChangingEmail) {
+            if (empty($validated['current_password']) || ! Hash::check($validated['current_password'], $user->password)) {
+                throw ValidationException::withMessages([
+                    'current_password' => ['La contraseña actual es requerida y debe ser válida para cambiar tu email o contraseña.'],
+                ]);
+            }
+        }
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->profileIcon = $validated['profileIcon'];
-        
-        if (isset($validated['password'])) {
-            $user->password = bcrypt($validated['password']);
+
+        if ($isChangingPassword) {
+            $user->password = Hash::make($validated['password']);
         }
 
         $user->save();
 
         return response()->json([
             'message' => 'Perfil actualizado correctamente',
-            'user' => $user
+            'user' => $user,
         ]);
-    }
-
-    public function myGuides(Request $request)
-    {
-        $user = Auth::user();
-        
-        if (!$user) {
-            return response()->json(['message' => 'No autenticado'], 401);
-        }
-
-        // Debug: verificar si el usuario tiene relación guides
-        \Log::info("Usuario autenticado: " . $user->id);
-        \Log::info("Número de guías: " . $user->guides()->count());
-
-        $guides = $user->guides()
-               ->with('game:id,title')
-               ->orderBy('created_at', 'desc')
-               ->get();
-
-        return response()->json($guides);
     }
 }

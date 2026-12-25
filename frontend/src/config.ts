@@ -1,4 +1,4 @@
-const rawApiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const rawApiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
 
 export const API_URL = rawApiUrl;
 export const API_ORIGIN = rawApiUrl.replace(/\/api$/, '');

@@ -1,4 +1,4 @@
-import { useAuth } from '../context/auth'; 
+import { useAuth } from '../context/AuthContext'; 
 import { Link } from 'react-router-dom';
 import Header from '../components/layout/Header'; 
 import UserGuides from '../components/UserGuides';
