@@ -23,7 +23,7 @@ class ReporteGuiaController extends Controller
             $query->where('estado', $request->get('estado'));
         }
 
-        $perPage = (int) $request->get('per_page', 20);
+        $perPage = min(max((int) $request->get('per_page', 20), 1), 50);
 
         $reportes = $query->paginate($perPage);
 

@@ -276,10 +276,12 @@ class GuideController extends Controller
      */
     public function popular(Request $request)
     {
-        $limit = $request->input('limit', 5);
+        $limit = min(max((int) $request->input('limit', 5), 1), 20);
+
         return Guide::query()
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
+            ->withCount('ratings')
             ->orderByDesc('ratings_avg_rating')
             ->take($limit)
             ->get();

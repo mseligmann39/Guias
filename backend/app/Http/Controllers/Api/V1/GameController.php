@@ -32,8 +32,8 @@ class GameController extends Controller
         return response()->json($query->select('id', 'title')->get());
     }
 
-    // Devolvemos 18 por página (o 50 si es una petición de admin)
-    $perPage = $request->input('per_page', 18);
+    // Devolvemos 18 por página (máximo 50)
+    $perPage = min(max((int) $request->input('per_page', 18), 1), 50);
 
     return $query->paginate($perPage);
 }
