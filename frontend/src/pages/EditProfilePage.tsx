@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import Header from '../components/layout/Header';
 import api from '../context/api';
 
 const AVAILABLE_ICONS = [
@@ -103,9 +102,7 @@ function EditProfilePage() {
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-[800px] my-8 mx-auto p-8 bg-[var(--color-background)] rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
+    <main className="max-w-[800px] my-8 mx-auto p-8 bg-[var(--color-background)] rounded-lg shadow-[0_2px_4px_rgba(0,0,0,0.1)]">
         <h1 className="text-3xl font-bold text-[var(--color-text-primary)] mb-6">Editar Perfil</h1>
         {error && <div className="p-4 bg-red-900/30 border border-red-700 text-red-200 rounded mb-4">{error}</div>}
         {success && <div className="p-4 bg-green-900/30 border border-green-700 text-green-200 rounded mb-4">{success}</div>}
@@ -204,7 +201,6 @@ function EditProfilePage() {
           </button>
         </form>
       </main>
-    </>
   );
 }
 

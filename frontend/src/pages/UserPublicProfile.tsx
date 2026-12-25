@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getGuidesByUserId } from '../context/api';
-import Header from '../components/layout/Header';
 import GuideList from '../components/GuideList';
 import type { Guide } from '@/types';
 
@@ -37,17 +36,12 @@ function UserPublicProfile() {
 
   if (loading) {
     return (
-      <>
-        <Header />
-        <p className="text-center p-8">Cargando perfil...</p>
-      </>
+      <p className="text-center p-8">Cargando perfil...</p>
     );
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-4xl mx-auto p-6">
+    <main className="max-w-4xl mx-auto p-6">
         <h1 className="text-3xl font-bold text-center text-[var(--color-primary)] mb-8">
           Perfil de {userName || 'Usuario'}
         </h1>
@@ -66,7 +60,6 @@ function UserPublicProfile() {
           )}
         </section>
       </main>
-    </>
   );
 }
 

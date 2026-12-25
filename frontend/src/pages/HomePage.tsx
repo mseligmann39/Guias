@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../context/api';
 import Pagination from '../components/Pagination';
-import Header from '../components/layout/Header';
 import Card from '../components/ui/Card';
 import PopularGuides from '../components/PopularGuides';
 import type { Game, PaginationLink } from '@/types';
@@ -43,33 +42,29 @@ function HomePage() {
   };
 
   return (
-    <>
-      <Header />
+    <main className="p-8">
+      {isLoading ? (
+        <p className="text-center p-8 text-[var(--color-text-secondary)]">Cargando juegos...</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-6">
+            {games.map(game => (
+              <Card
+                key={game.id}
+                title={game.title}
+                imageUrl={game.cover_image_url || ''}
+                linkUrl={`/games/${game.id}`}
+              />
+            ))}
+          </div>
 
-      <main className="p-8">
-        {isLoading ? (
-          <p className="text-center p-8 text-[var(--color-text-secondary)]">Cargando juegos...</p>
-        ) : (
-          <>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-6">
-              {games.map(game => (
-                <Card
-                  key={game.id}
-                  title={game.title}
-                  imageUrl={game.cover_image_url || ''}
-                  linkUrl={`/games/${game.id}`}
-                />
-              ))}
-            </div>
-
-            <Pagination links={links} onPageChange={handlePageChange} />
-          </>
-        )}
-        <div className="container mx-auto px-4">
-          <PopularGuides />
-        </div>
-      </main>
-    </>
+          <Pagination links={links} onPageChange={handlePageChange} />
+        </>
+      )}
+      <div className="container mx-auto px-4">
+        <PopularGuides />
+      </div>
+    </main>
   );
 }
 

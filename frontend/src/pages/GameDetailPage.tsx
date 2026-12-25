@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import Header from '../components/layout/Header';
 import api, { getGuides } from '../context/api';
 import type { Game, Guide } from '@/types';
 
@@ -51,26 +50,18 @@ function GameDetailPage() {
 
   if (isLoading) {
     return (
-      <>
-        <Header />
-        <p className="text-center p-8 text-[var(--color-text-secondary)]">Cargando detalles del juego...</p>
-      </>
+      <p className="text-center p-8 text-[var(--color-text-secondary)]">Cargando detalles del juego...</p>
     );
   }
 
   if (!game) {
     return (
-      <>
-        <Header />
-        <p className="text-center p-8 text-[var(--color-text-secondary)]">Juego no encontrado.</p>
-      </>
+      <p className="text-center p-8 text-[var(--color-text-secondary)]">Juego no encontrado.</p>
     );
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-[900px] my-8 mx-auto p-8 flex flex-col gap-6">
+    <main className="max-w-[900px] my-8 mx-auto p-8 flex flex-col gap-6">
         <h1 className="font-[var(--font-heading)] text-5xl text-center text-[var(--color-text-primary)] mb-4">{game.title}</h1>
         {game.cover_image_url && (
           <img src={game.cover_image_url} alt={`Portada de ${game.title}`} className="w-full max-w-[400px] h-auto rounded-lg mx-auto block" />
@@ -158,7 +149,6 @@ function GameDetailPage() {
           )}
         </div>
       </main>
-    </>
   );
 }
 

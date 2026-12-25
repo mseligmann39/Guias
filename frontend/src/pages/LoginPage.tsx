@@ -1,7 +1,8 @@
 import { useState, FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import MainLogo from '../components/layout/MainLogo';
+import { getApiErrorMessage } from '@/lib/errors';
 
 /**
  * Página de inicio de sesión
@@ -12,28 +13,19 @@ function LoginPage() {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
-  const { login } = useAuth(); // Función para iniciar sesión del contexto
-  const navigate = useNavigate(); // Función para redirigir al usuario después del login
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
 
-  /**
-   * Función para manejar el submit del formulario
-   */
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     try {
-      // Intentamos iniciar sesión
       await login(email, password);
-      // Si se inicia con éxito, navegar a la página principal
-      navigate('/');
-    } catch (err: any) {
-      // Si hay un error, lo mostramos en la pantalla
-      setError(
-        (err && typeof err.message === "string"
-          ? err.message + " "
-          : "") + 
-        "Error al iniciar sesión."
-      );
+      navigate(fromPath, { replace: true });
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Error al iniciar sesión.'));
     }
   };
 

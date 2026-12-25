@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import axios from 'axios';
 import api from '@/context/api';
 import { useAuth } from '@/context/AuthContext';
-import Header from '../components/layout/Header';
 import { buildStorageUrl } from '@/config';
+import { getApiErrorMessage } from '@/lib/errors';
 import toast from 'react-hot-toast';
-// ¡Ahora esta importación funcionará!
 import type { Game, Guide, GuideSection } from '@/types';
 
 // (El resto de tu código hasta el return...)
@@ -60,14 +60,18 @@ const CreateGuidePage: React.FC = () => {
           setVideoGames([]);
         }
 
-        // --- INICIO: MODIFICACIÓN DEL 'loadData' PARA MODO EDICIÓN ---
         if (isEditMode && guideId) {
           const guideRes = await api.get(`/guides/${guideId}`);
-          // Definimos 'guide' con el tipo correcto (que ya no tiene 'content')
           const guide: Guide = guideRes.data;
 
+          if (user && guide.user_id && guide.user_id !== user.id && !user.is_admin) {
+            toast.error('No tienes permisos para editar esta guía.');
+            navigate(`/guides/${guideId}`, { replace: true });
+            return;
+          }
+
           setTitle(guide.title);
-          setGameId(String(guide.game_id));
+          setGameId(String(guide.game_id ?? ''));
 
           // Ahora 'guide.sections' existe y 'GuideSection' también
           if (guide.sections) {
@@ -94,7 +98,7 @@ const CreateGuidePage: React.FC = () => {
     };
 
     loadData();
-  }, [isEditMode, guideId]);
+  }, [isEditMode, guideId, user, navigate]);
 
   // --- INICIO: NUEVOS MANEJADORES DE SECCIONES ---
   const handleAddSection = (type: 'text' | 'image' | 'video') => {
@@ -204,18 +208,15 @@ const CreateGuidePage: React.FC = () => {
         navigate(`/guides/${response.data.id}`);
       }, 1500);
 
-    } catch (error: any) {
-      // (Tu manejo de errores está perfecto)
-      console.error('Error al guardar la guía:', error);
-      if (error?.response?.status === 401) {
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
         toast.error('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
         navigate('/login', { state: { from: 'session-expired' } });
-      } else if (error?.response?.status === 422 && error.response.data?.errors) {
-        setErrors(error.response.data.errors as Record<string, string[]>);
+      } else if (axios.isAxiosError(error) && error.response?.status === 422 && (error.response.data as { errors?: Record<string, string[]> } | undefined)?.errors) {
+        setErrors((error.response.data as { errors: Record<string, string[]> }).errors);
         toast.error('Por favor, corrige los errores en el formulario.');
       } else {
-        const errorMessage = error?.response?.data?.message || error?.message || 'Error desconocido';
-        toast.error(`Error al ${isEditMode ? 'actualizar' : 'crear'} la guía: ${errorMessage}`);
+        toast.error(`Error al ${isEditMode ? 'actualizar' : 'crear'} la guía: ${getApiErrorMessage(error)}`);
       }
     } finally {
       setIsLoading(false);
@@ -225,34 +226,26 @@ const CreateGuidePage: React.FC = () => {
 
   if (userLoading || (isEditMode && isLoading && !title)) {
     return (
-      <>
-        <Header />
-        <main className="max-w-4xl mx-auto p-6">
-          <div className="text-center text-[var(--color-text-primary)] p-8">
-            {isEditMode ? 'Cargando datos de la guía...' : 'Cargando...'}
-          </div>
-        </main>
-      </>
+      <main className="max-w-4xl mx-auto p-6">
+        <div className="text-center text-[var(--color-text-primary)] p-8">
+          {isEditMode ? 'Cargando datos de la guía...' : 'Cargando...'}
+        </div>
+      </main>
     );
   }
 
   if (!user) {
     return (
-      <>
-        <Header />
-        <main className="max-w-4xl mx-auto p-6">
-          <div className="bg-red-900/30 border border-red-700 text-red-200 p-4 rounded text-center">
-            Debes estar autenticado para {isEditMode ? 'editar' : 'crear'} una guía. Redirigiendo...
-          </div>
-        </main>
-      </>
+      <main className="max-w-4xl mx-auto p-6">
+        <div className="bg-red-900/30 border border-red-700 text-red-200 p-4 rounded text-center">
+          Debes estar autenticado para {isEditMode ? 'editar' : 'crear'} una guía. Redirigiendo...
+        </div>
+      </main>
     );
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-4xl mx-auto p-6">
+    <main className="max-w-4xl mx-auto p-6">
         <form onSubmit={handleSubmit} className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg p-8 shadow-lg">
           <h2 className="text-3xl font-bold text-[var(--color-text-primary)] mb-6 pb-4 border-b border-[var(--color-accent)]">
             {isEditMode ? 'Editar Guía' : 'Crear Nueva Guía'}
@@ -450,7 +443,6 @@ const CreateGuidePage: React.FC = () => {
           </div>
         </form>
       </main>
-    </>
   );
 };
 

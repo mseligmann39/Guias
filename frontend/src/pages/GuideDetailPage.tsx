@@ -5,7 +5,6 @@ import { useAuth } from '@/context/AuthContext';
 import { buildStorageUrl } from '@/config';
 import { getApiErrorMessage } from '@/lib/errors';
 import type { Guide, Comment as CommentType } from '@/types';
-import Header from '../components/layout/Header';
 import CommentList from '../components/CommentList';
 import CommentInput from '../components/CommentInput';
 import StarRating from '../components/StarRating';
@@ -64,32 +63,23 @@ const GuideDetailPage: React.FC = () => {
 
   if (loading || userLoading) {
     return (
-      <>
-        <Header />
-        <main className="text-center p-12 text-[var(--color-text-secondary)]">
-          Cargando guía...
-        </main>
-      </>
+      <main className="text-center p-12 text-[var(--color-text-secondary)]">
+        Cargando guía...
+      </main>
     );
   }
 
   if (error) {
     return (
-      <>
-        <Header />
-        <main className="text-center p-12 text-red-400">Error: {error}</main>
-      </>
+      <main className="text-center p-12 text-red-400">Error: {error}</main>
     );
   }
 
   if (!guide) {
     return (
-      <>
-        <Header />
-        <main className="text-center p-12 text-[var(--color-text-secondary)]">
-          Guía no encontrada.
-        </main>
-      </>
+      <main className="text-center p-12 text-[var(--color-text-secondary)]">
+        Guía no encontrada.
+      </main>
     );
   }
 
@@ -97,9 +87,7 @@ const GuideDetailPage: React.FC = () => {
   const authorAvatar = guide.user ? resolveUserAvatar(guide.user.profileIcon) : null;
 
   return (
-    <>
-      <Header />
-      <main className="max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto p-6">
+    <main className="max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto p-6">
         <article className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg p-8 shadow-lg">
           <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 pb-4 border-b border-[var(--color-accent)]">
             <div>
@@ -216,7 +204,6 @@ const GuideDetailPage: React.FC = () => {
           )}
         </section>
       </main>
-    </>
   );
 };
 
