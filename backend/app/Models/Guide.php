@@ -19,7 +19,6 @@ class Guide extends Model
         'user_id',
         'title',
         'slug',
-        'content',
     ];
 
     public function game(): BelongsTo

@@ -119,15 +119,21 @@ export const getGuidesByUserId = (userId: string | number) => {
 
 export default api;
 
-// --- Admin reports endpoints ---
+export const postGuideReport = (
+  guideId: number | string,
+  payload: { razon: string; detalle_opcional?: string }
+) => {
+  return api.post(`/guides/${guideId}/reports`, payload);
+};
+
 export const getAdminReports = (params?: { page?: number; estado?: string; per_page?: number }) => {
-  return api.get('/admin/reportes', { params });
+  return api.get('/admin/reports', { params });
 };
 
 export const getAdminReport = (reporteId: number | string) => {
-  return api.get(`/admin/reportes/${reporteId}`);
+  return api.get(`/admin/reports/${reporteId}`);
 };
 
 export const updateAdminReport = (reporteId: number | string, data: { estado: 'pendiente' | 'revisado' | 'ignorado' }) => {
-  return api.put(`/admin/reportes/${reporteId}`, data);
+  return api.put(`/admin/reports/${reporteId}`, data);
 };

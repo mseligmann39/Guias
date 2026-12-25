@@ -30,6 +30,7 @@ Route::get('/guides/popular', [GuideController::class, 'popular']);
 Route::apiResource('guides', GuideController::class)->only(['index', 'show']);
 
 // Guide reporting (supports anonymous or authenticated reports, rate-limited)
+Route::post('/guides/{guide}/reports', [GuideReportController::class, 'store'])->middleware('throttle:10,1');
 Route::post('/guias/{guide}/reporte', [GuideReportController::class, 'store'])->middleware('throttle:10,1');
 
 Route::get('/search', [SearchController::class, 'index']);
@@ -62,6 +63,11 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function ()
     Route::get('/guides', [AdminGuideController::class, 'index']);
     Route::delete('/guides/{guide}', [AdminGuideController::class, 'destroy']);
 
+    Route::get('/reports', [AdminReporteGuiaController::class, 'index']);
+    Route::get('/reports/{reporte}', [AdminReporteGuiaController::class, 'show']);
+    Route::put('/reports/{reporte}', [AdminReporteGuiaController::class, 'update']);
+
+    // Legacy Spanish aliases kept for backwards compatibility
     Route::get('/reportes', [AdminReporteGuiaController::class, 'index']);
     Route::get('/reportes/{reporte}', [AdminReporteGuiaController::class, 'show']);
     Route::put('/reportes/{reporte}', [AdminReporteGuiaController::class, 'update']);

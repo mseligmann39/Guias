@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import api from '../context/api';
-import { ReporteRazon, ReportePayload } from '../types';
+import axios from 'axios';
+import toast from 'react-hot-toast';
+import { postGuideReport } from '../context/api';
+import type { ReporteRazon, ReportePayload } from '../types';
 
 interface ReporteModalProps {
   guiaId: number | string;
@@ -41,12 +43,14 @@ const ReporteModal: React.FC<ReporteModalProps> = ({ guiaId, onClose, onSuccess 
     setError(null);
 
     try {
-      await api.post(`/guias/${guiaId}/reporte`, payload);
+      await postGuideReport(guiaId, payload);
+      toast.success('Reporte enviado correctamente');
       if (onSuccess) onSuccess();
       onClose();
-    } catch (err: any) {
-      console.error('Error al enviar el reporte:', err);
-      const msg = err?.response?.data?.message || 'Error al enviar el reporte. Intenta de nuevo.';
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err)
+        ? (err.response?.data as { message?: string } | undefined)?.message || 'Error al enviar el reporte. Intenta de nuevo.'
+        : 'Error al enviar el reporte. Intenta de nuevo.';
       setError(msg);
     } finally {
       setIsSubmitting(false);

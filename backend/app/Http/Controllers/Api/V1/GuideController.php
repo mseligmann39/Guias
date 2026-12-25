@@ -140,19 +140,6 @@ class GuideController extends Controller
     }
 
     /**
-     * Muestra las guías del usuario autenticado.
-     */
-    public function userGuides()
-    {
-        $userId = Auth::id();
-        $guides = Guide::where('user_id', $userId)
-            ->with('game')
-            ->orderBy('created_at', 'desc')
-            ->get();
-        return response()->json(GuideResource::collection($guides));
-    }
-
-    /**
      * Muestra las guías de un usuario específico por su ID.
      */
     public function guidesByUser($userId)
