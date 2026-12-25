@@ -4,6 +4,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserPrivateResource;
 use App\Models\User;
 use Illuminate\Http\Request; // <-- 1. Importar Request
 use Illuminate\Support\Facades\Auth;
@@ -29,9 +30,10 @@ class UserController extends Controller
         $perPage = min(max((int) $request->get('per_page', 50), 1), 50);
 
         $users = $query->orderBy('name', 'asc')
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->through(fn (User $user) => new UserPrivateResource($user));
 
-        return response()->json($users); // <-- 6. Devolver el JSON
+        return response()->json($users);
     }
 
     /**

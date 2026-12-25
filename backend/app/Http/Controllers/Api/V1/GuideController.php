@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGuideRequest;
 use App\Http\Requests\UpdateGuideRequest;
+use App\Http\Resources\GuideResource;
 use App\Models\Guide;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +43,10 @@ class GuideController extends Controller
             $query->orderByDesc('created_at');
         }
 
-        return $query->paginate(Guide::PER_PAGE);
+        $guides = $query->paginate(Guide::PER_PAGE)
+            ->through(fn (Guide $guide) => new GuideResource($guide));
+
+        return response()->json($guides);
     }
 
     /**
@@ -82,7 +86,7 @@ class GuideController extends Controller
             return $guide;
         });
 
-        return response()->json($guide->load('user', 'game', 'sections'), 201);
+        return response()->json(new GuideResource($guide->load('user', 'game', 'sections')), 201);
     }
 
     /**
@@ -123,13 +127,12 @@ class GuideController extends Controller
                 }
             }
 
-            $guideData = $guide->toArray();
-            $guideData['average_rating'] = $averageRating;
-            $guideData['rating_count'] = $ratingCount;
-            $guideData['user_rating'] = $userRating;
-            $guideData['list_status'] = $userListStatus;
+            $guide->setAttribute('average_rating', $averageRating);
+            $guide->setAttribute('rating_count', $ratingCount);
+            $guide->setAttribute('user_rating', $userRating);
+            $guide->setAttribute('list_status', $userListStatus);
 
-            return response()->json($guideData);
+            return response()->json(new GuideResource($guide));
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json(['message' => 'Guide not found'], 404);
@@ -146,7 +149,7 @@ class GuideController extends Controller
             ->with('game')
             ->orderBy('created_at', 'desc')
             ->get();
-        return response()->json($guides);
+        return response()->json(GuideResource::collection($guides));
     }
 
     /**
@@ -158,7 +161,8 @@ class GuideController extends Controller
             ->with('user', 'game')
             ->orderBy('created_at', 'desc')
             ->get();
-        return response()->json($guides);
+
+        return response()->json(GuideResource::collection($guides));
     }
 
     /**
@@ -229,7 +233,7 @@ class GuideController extends Controller
             }
         });
 
-        return response()->json($guide->load('user', 'game', 'sections'));
+        return response()->json(new GuideResource($guide->load('user', 'game', 'sections')));
     }
 
     /**
@@ -259,12 +263,14 @@ class GuideController extends Controller
     {
         $limit = min(max((int) $request->input('limit', 5), 1), 20);
 
-        return Guide::query()
+        $guides = Guide::query()
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
             ->withCount('ratings')
             ->orderByDesc('ratings_avg_rating')
             ->take($limit)
             ->get();
+
+        return response()->json(GuideResource::collection($guides));
     }
 }

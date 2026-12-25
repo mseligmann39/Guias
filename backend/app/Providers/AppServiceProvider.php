@@ -7,6 +7,7 @@ use App\Models\Guide;
 use App\Policies\CommentPolicy;
 use App\Policies\GuidePolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        JsonResource::withoutWrapping();
+
         Gate::policy(Guide::class, GuidePolicy::class);
         Gate::policy(Comment::class, CommentPolicy::class);
 

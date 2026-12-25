@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateGuideListStatusRequest;
+use App\Http\Resources\GuideResource;
 use App\Models\Guide;
 use App\Models\GuideUser;
 use Illuminate\Http\JsonResponse;
@@ -53,9 +54,9 @@ class UserListController extends Controller
             ->get();
 
         return response()->json([
-            'favorites' => $favorites,
-            'todo' => $todo,
-            'completed' => $completed,
+            'favorites' => GuideResource::collection($favorites),
+            'todo' => GuideResource::collection($todo),
+            'completed' => GuideResource::collection($completed),
         ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\GuideReportResource;
 use App\Models\ReporteGuia;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,8 @@ class ReporteGuiaController extends Controller
 
         $perPage = min(max((int) $request->get('per_page', 20), 1), 50);
 
-        $reportes = $query->paginate($perPage);
+        $reportes = $query->paginate($perPage)
+            ->through(fn (ReporteGuia $reporte) => new GuideReportResource($reporte));
 
         return response()->json($reportes);
     }
@@ -36,7 +38,8 @@ class ReporteGuiaController extends Controller
     public function show(ReporteGuia $reporte)
     {
         $reporte->load(['guia.sections', 'guia.game', 'guia.user', 'usuario']);
-        return response()->json($reporte);
+
+        return response()->json(new GuideReportResource($reporte));
     }
 
     /**
@@ -51,6 +54,6 @@ class ReporteGuiaController extends Controller
         $reporte->estado = $data['estado'];
         $reporte->save();
 
-        return response()->json($reporte);
+        return response()->json(new GuideReportResource($reporte));
     }
 }

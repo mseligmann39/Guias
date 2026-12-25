@@ -4,6 +4,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\GuideResource;
 use App\Models\Guide;
 use Illuminate\Http\Request; // <-- ¡Asegúrate de importar Request!
 use Illuminate\Support\Facades\Storage; 
@@ -46,7 +47,8 @@ class GuideController extends Controller
         $perPage = min(max((int) $request->get('per_page', 20), 1), 50);
 
         $guides = $query->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->through(fn (Guide $guide) => new GuideResource($guide));
 
         return response()->json($guides);
     }

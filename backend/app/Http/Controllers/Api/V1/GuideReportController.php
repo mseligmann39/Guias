@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGuideReportRequest;
+use App\Http\Resources\GuideReportResource;
 use App\Models\Guide;
 use App\Models\ReporteGuia;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,6 @@ class GuideReportController extends Controller
             'estado' => 'pendiente',
         ]);
 
-        return response()->json($reporte, 201);
+        return response()->json(new GuideReportResource($reporte), 201);
     }
 }

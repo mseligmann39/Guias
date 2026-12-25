@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\RatingController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserListController;
+use App\Http\Resources\UserPrivateResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [ApiAuthController::class, 'me']);
 
     Route::prefix('user')->group(function () {
-        Route::get('', fn (Request $request) => $request->user());
+        Route::get('', fn (Request $request) => response()->json(new UserPrivateResource($request->user())));
         Route::put('/profile', [UserController::class, 'update']);
         Route::get('/my-lists', [UserListController::class, 'index']);
     });

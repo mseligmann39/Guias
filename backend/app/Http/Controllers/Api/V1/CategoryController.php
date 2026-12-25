@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -15,7 +16,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        return Category::all();
+        return response()->json(CategoryResource::collection(Category::all()));
     }
 
     /**
@@ -45,9 +46,7 @@ class CategoryController extends Controller
      */
     public function show(Category $category)
     {
-        // Gracias al Route Model Binding de Laravel, no necesitamos buscarla.
-        // Laravel lo hace automáticamente por nosotros.
-        return $category;
+        return response()->json(new CategoryResource($category));
     }
 
     /**

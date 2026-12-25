@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\GameResource;
 use App\Models\Game;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -32,10 +33,12 @@ class GameController extends Controller
         return response()->json($query->select('id', 'title')->get());
     }
 
-    // Devolvemos 18 por página (máximo 50)
     $perPage = min(max((int) $request->input('per_page', 18), 1), 50);
 
-    return $query->paginate($perPage);
+    $games = $query->paginate($perPage)
+        ->through(fn (Game $game) => new GameResource($game));
+
+    return response()->json($games);
 }
 
     /**
@@ -74,8 +77,7 @@ class GameController extends Controller
      */
     public function show(Game $game)
     {
-        // Cargamos todas las relaciones que hemos definido en el modelo
-        return $game->load('categories', 'guides');
+        return response()->json(new GameResource($game->load('categories', 'guides')));
     }
 
     /**

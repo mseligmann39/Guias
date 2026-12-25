@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGameRequest;
 use App\Http\Requests\UpdateGameRequest;
+use App\Http\Resources\GameResource;
 use App\Models\Game;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ class GameController extends Controller
             'release_date' => $validatedData['release_date'] ?? null,
         ]);
 
-        return response()->json($game, 201);
+        return response()->json(new GameResource($game), 201);
     }
 
     public function update(UpdateGameRequest $request, Game $game): JsonResponse
@@ -33,7 +34,7 @@ class GameController extends Controller
 
         $game->update($validatedData);
 
-        return response()->json($game);
+        return response()->json(new GameResource($game));
     }
 
     public function destroy(Game $game): JsonResponse

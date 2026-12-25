@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCommentRequest;
+use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Guide;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,7 @@ class CommentController extends Controller
 
         $comment->load('user');
 
-        return response()->json($comment, 201);
+        return response()->json(new CommentResource($comment), 201);
     }
 
     public function destroy(Comment $comment): JsonResponse
