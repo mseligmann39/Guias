@@ -1,0 +1,36 @@
+# Env & secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Sensitive / temporary artifacts
+cookies.txt
+**/cookies.txt
+*.zip
+*.tar.gz
+*.sql
+*.sqlite
+*.sqlite3
+*.dump
+u514741126_*
+
+# Dependencies & builds
+node_modules/
+vendor/
+dist/
+build/
+
+# Logs & caches
+*.log
+.phpunit.result.cache
+.phpunit.cache/
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
