@@ -1,6 +1,7 @@
 // frontend/src/components/GuideListActions.tsx
 
 import React, { useState, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { postGuideListStatus } from '../context/api';
 import { useAuth } from '../context/AuthContext';
 import ReporteModal from './ReporteModal';
@@ -42,31 +43,25 @@ function GuideListActions({ guideId, initialStatus }: GuideListActionsProps) {
    */
   const handleUpdate = async (updateData: Partial<ListStatus>) => {
     if (!isAuthenticated) {
-      alert('Debes iniciar sesión para hacer esto');
+      toast.error('Debes iniciar sesión para hacer esto');
       return;
     }
 
-    const oldStatus = status; // Guardamos el estado anterior
+    const oldStatus = status;
     const newStatus = { ...status, ...updateData };
 
-    // 1. Actualización optimista (UI instantánea)
     setStatus(newStatus);
     setIsSubmitting(true);
 
     try {
-      // 2. Llamada a la API (usando la función de api.ts)
-      // Aseguramos que el tipo coincide con lo que espera tu función
       await postGuideListStatus(guideId, {
-          is_favorite: newStatus.is_favorite,
-          progress_status: newStatus.progress_status
+        is_favorite: newStatus.is_favorite,
+        progress_status: newStatus.progress_status,
       });
-      // ¡Éxito! La UI ya está actualizada.
-      
     } catch (err) {
-      console.error("Error al actualizar la lista:", err);
-      // 3. Reversión (si la API falla)
-      alert('No se pudo guardar el cambio. Inténtalo de nuevo.');
-      setStatus(oldStatus); // Revertimos la UI
+      console.error('Error al actualizar la lista:', err);
+      toast.error('No se pudo guardar el cambio. Inténtalo de nuevo.');
+      setStatus(oldStatus);
     } finally {
       setIsSubmitting(false);
     }
