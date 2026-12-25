@@ -119,7 +119,7 @@ const GuideDetailPage: React.FC = () => {
         return (
           <div
             key={section.id}
-            className="prose prose-invert max-w-none text-[var(--color-text-primary)] mb-4"
+            className="prose prose-invert prose-guide max-w-none text-[var(--color-text-primary)] mb-4"
           >
             <ReactMarkdown>{section.content || ""}</ReactMarkdown>
           </div>

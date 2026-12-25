@@ -53,7 +53,7 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
       <div className="flex flex-col space-y-2">
         {error && <div className="text-red-400 text-sm">{error}</div>}
         <button 
-          className={`bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-bg)] font-medium py-2 px-4 rounded-lg transition-colors ${
+          className={`bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-text-primary)] font-medium py-2 px-4 rounded-lg transition-colors ${
             isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
           }`} 
           type="submit"
