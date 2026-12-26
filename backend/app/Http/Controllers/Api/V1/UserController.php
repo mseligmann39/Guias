@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserPrivateResource;
 use App\Http\Resources\UserPublicResource;
+use App\Models\GuideUser;
+use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +18,29 @@ class UserController extends Controller
     public function show(User $user): JsonResponse
     {
         return response()->json(new UserPublicResource($user));
+    }
+
+    public function stats(User $user): JsonResponse
+    {
+        $publishedGuidesQuery = $user->guides()->published();
+        $guideIds = (clone $publishedGuidesQuery)->pluck('id');
+        $guidesCount = $guideIds->count();
+        $totalViews = (int) (clone $publishedGuidesQuery)->sum('views');
+
+        $averageRating = $guidesCount > 0
+            ? Rating::whereIn('guide_id', $guideIds)->avg('rating')
+            : null;
+
+        $favoritesReceived = $guidesCount > 0
+            ? GuideUser::whereIn('guide_id', $guideIds)->where('is_favorite', true)->count()
+            : 0;
+
+        return response()->json([
+            'guides_count' => $guidesCount,
+            'average_rating' => $averageRating !== null ? round((float) $averageRating, 1) : null,
+            'favorites_received' => $favoritesReceived,
+            'total_views' => $totalViews,
+        ]);
     }
 
     public function update(UpdateProfileRequest $request): JsonResponse

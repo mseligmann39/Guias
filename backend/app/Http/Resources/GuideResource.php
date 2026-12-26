@@ -18,6 +18,8 @@ class GuideResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
+            'views' => (int) ($this->views ?? 0),
+            'status' => $this->status ?? 'published',
             'game_id' => $this->game_id,
             'user_id' => $this->user_id,
             'created_at' => $this->created_at,

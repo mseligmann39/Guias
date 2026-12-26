@@ -9,6 +9,7 @@ use App\Http\Resources\GuideResource;
 use App\Models\Guide;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +24,7 @@ class GuideController extends Controller
     public function index(Request $request)
     {
         $query = Guide::query()
+            ->published()
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
             ->withCount('ratings');
@@ -61,6 +63,7 @@ class GuideController extends Controller
             $guide = Guide::create([
                 'title' => $validatedData['title'],
                 'slug' => $this->generateUniqueSlug($validatedData['title']),
+                'status' => $validatedData['status'] ?? 'published',
                 'game_id' => $validatedData['game_id'],
                 'user_id' => Auth::id(),
             ]);
@@ -92,23 +95,42 @@ class GuideController extends Controller
     /**
      * Muestra una guía específica.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         try {
-            $guide = Guide::with([
+            $query = Guide::with([
                 'user',
                 'game',
                 'comments.user',
-                'sections'
-            ])->findOrFail($id);
+                'sections',
+            ]);
+
+            $guide = is_numeric($id)
+                ? $query->findOrFail((int) $id)
+                : $query->where('slug', $id)->firstOrFail();
+
+            $authUser = Auth::guard('sanctum')->user();
+
+            if ($guide->status !== 'published') {
+                if (! $authUser || ($authUser->id !== $guide->user_id && ! $authUser->is_admin)) {
+                    return response()->json(['message' => 'Guide not found'], 404);
+                }
+            }
+
+            if ($guide->status === 'published' && (! $authUser || $authUser->id !== $guide->user_id)) {
+                $viewKey = 'guide_view:'.$guide->id.':'.sha1((string) ($request->ip() ?? 'unknown'));
+                if (Cache::add($viewKey, true, now()->addMinutes(30))) {
+                    $guide->increment('views');
+                    $guide->refresh();
+                }
+            }
 
             $averageRating = $guide->average_rating;
             $ratingCount = $guide->rating_count;
 
             $userRating = null;
-            if (Auth::guard('sanctum')->check()) {
-                $user = Auth::guard('sanctum')->user();
-                $rating = $guide->ratings()->where('user_id', $user->id)->first();
+            if ($authUser) {
+                $rating = $guide->ratings()->where('user_id', $authUser->id)->first();
                 if ($rating) {
                     $userRating = $rating->rating;
                 }
@@ -118,9 +140,8 @@ class GuideController extends Controller
                 'progress_status' => null,
             ];
 
-            if (Auth::guard('sanctum')->check()) {
-                $user = Auth::guard('sanctum')->user();
-                $entry = $user->savedGuides()->where('guide_id', $guide->id)->first();
+            if ($authUser) {
+                $entry = $authUser->savedGuides()->where('guide_id', $guide->id)->first();
                 if ($entry) {
                     $userListStatus['is_favorite'] = (bool) $entry->pivot->is_favorite;
                     $userListStatus['progress_status'] = $entry->pivot->progress_status;
@@ -144,7 +165,11 @@ class GuideController extends Controller
      */
     public function guidesByUser($userId)
     {
+        $authUser = Auth::guard('sanctum')->user();
+        $includeDrafts = $authUser && ((int) $authUser->id === (int) $userId || $authUser->is_admin);
+
         $guides = Guide::where('user_id', $userId)
+            ->when(! $includeDrafts, fn ($q) => $q->published())
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
             ->withCount('ratings')
@@ -185,6 +210,7 @@ class GuideController extends Controller
             $guide->update([
                 'title' => $validatedData['title'],
                 'slug' => $this->generateUniqueSlug($validatedData['title'], $guide->id),
+                'status' => $validatedData['status'] ?? $guide->status,
                 'game_id' => $validatedData['game_id'],
             ]);
 
@@ -253,6 +279,7 @@ class GuideController extends Controller
         $limit = min(max((int) $request->input('limit', 5), 1), 20);
 
         $guides = Guide::query()
+            ->published()
             ->with('user', 'game')
             ->withAvg('ratings', 'rating')
             ->withCount('ratings')
