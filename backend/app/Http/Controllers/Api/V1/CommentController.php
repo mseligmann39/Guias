@@ -15,6 +15,10 @@ class CommentController extends Controller
 {
     public function store(StoreCommentRequest $request, Guide $guide): JsonResponse
     {
+        if (! $guide->isPublished()) {
+            return response()->json(['message' => 'Guide not found'], 404);
+        }
+
         $validated = $request->validated();
 
         $comment = $guide->comments()->create([

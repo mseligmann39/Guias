@@ -201,4 +201,63 @@ class PhaseThreeFeaturesTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/guides')->assertOk()->assertJsonCount(1, 'data');
     }
+
+    public function test_draft_guides_block_public_interactions_and_do_not_leak_in_saved_lists(): void
+    {
+        $author = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $game = Game::factory()->create();
+
+        $draft = Guide::factory()->create([
+            'title' => 'Private Draft',
+            'slug' => 'private-draft',
+            'user_id' => $author->id,
+            'game_id' => $game->id,
+            'status' => 'draft',
+        ]);
+
+        // Anonymous and non-author users cannot report, comment, rate, or bookmark a private draft.
+        $this->postJson("/api/guides/{$draft->id}/reports", [
+            'razon' => 'guia_falsa',
+        ])->assertStatus(404);
+
+        $this->actingAs($otherUser, 'sanctum')
+            ->postJson("/api/guides/{$draft->id}/comments", ['body' => 'Probe comment'])
+            ->assertStatus(404);
+
+        $this->actingAs($otherUser, 'sanctum')
+            ->postJson("/api/guides/{$draft->id}/ratings", ['rating' => 5])
+            ->assertStatus(404);
+
+        $this->actingAs($otherUser, 'sanctum')
+            ->postJson("/api/guides/{$draft->id}/list-status", [
+                'is_favorite' => true,
+                'progress_status' => 'todo',
+            ])
+            ->assertStatus(404);
+
+        // If a published guide is bookmarked and later reverted to draft, it disappears from other users' lists.
+        $published = Guide::factory()->create([
+            'title' => 'Formerly Published',
+            'slug' => 'formerly-published',
+            'user_id' => $author->id,
+            'game_id' => $game->id,
+            'status' => 'published',
+        ]);
+
+        $this->actingAs($otherUser, 'sanctum')
+            ->postJson("/api/guides/{$published->id}/list-status", [
+                'is_favorite' => true,
+                'progress_status' => 'todo',
+            ])
+            ->assertOk();
+
+        $published->update(['status' => 'draft']);
+
+        $this->actingAs($otherUser, 'sanctum')
+            ->getJson('/api/user/my-lists')
+            ->assertOk()
+            ->assertJsonCount(0, 'favorites')
+            ->assertJsonCount(0, 'todo');
+    }
 }
