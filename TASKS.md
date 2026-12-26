@@ -16,10 +16,10 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 | Fase | Objetivo | Estado |
 | :--- | :--- | :--- |
-| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Auditada, corregida y fusionada en `master` *(CI remoto bloqueado por facturación de cuenta GitHub)* |
-| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`) | Auditada, corregida y fusionada en `master` (`ISS-020` y `ISS-021` pendientes de `npm` local o CI desbloqueado) |
-| **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Pendiente |
-| **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo |
+| **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Auditada, corregida y fusionada en `master` (`ISS-019` GitHub Actions desactivada a petición del propietario) |
+| **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`) | Auditada, corregida y fusionada en `master` (`ISS-020` y `ISS-021` pendientes de `npm` local/Docker) |
+| **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Avanzada en `feat/phase-3-product-evolution` (`ISS-023..025`, `ISS-027..028`, `ISS-030..032` completadas; `ISS-026` SMTP e `ISS-029` i18n pendientes) |
+| **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo (`ISS-033` pendiente de `npm`) |
 
 ---
 
@@ -262,7 +262,7 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 
 > **Meta:** Convertir la app en una experiencia pulida y memorable que destaque en entrevistas técnicas.
 
-### [ ] `ISS-023` — Editor de guías v2: reordenar secciones, vista previa Markdown y soporte Vimeo/Shorts
+### [x] `ISS-023` — Editor de guías v2: reordenar secciones, vista previa Markdown y soporte Vimeo/Shorts
 - **Prioridad:** `P2` | **Área:** `Frontend`
 - **Alcance:**
   - Botones subir/bajar (o drag & drop con `@dnd-kit`) para reordenar secciones en `CreateGuidePage.tsx`.
@@ -270,14 +270,14 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Preview instantáneo de imágenes recién seleccionadas (`URL.createObjectURL` con cleanup).
   - Soporte real para YouTube (`watch?v=`, `youtu.be/`, `shorts/`, `m.youtube.com`) y Vimeo.
 
-### [ ] `ISS-024` — Filtrado por categorías/géneros y ordenación en el catálogo principal
+### [x] `ISS-024` — Filtrado por categorías/géneros y ordenación en el catálogo principal
 - **Prioridad:** `P2` | **Área:** `Fullstack`
 - **Alcance:**
   - El endpoint `/api/categories` ya existe pero no se usa en la Home.
   - Permitir filtrar el catálogo de juegos en `HomePage` por categoría, búsqueda y ordenación, sincronizado con `searchParams` en la URL.
   - Mejorar `GameController::index` para aceptar `category_id` y `sort`.
 
-### [ ] `ISS-025` — Slugs amigables en URLs y SEO básico
+### [x] `ISS-025` — Slugs amigables en URLs y SEO básico
 - **Prioridad:** `P3` | **Área:** `Fullstack`
 - **Alcance:**
   - Soportar navegación por slug (`/games/the-witcher-3`, `/guides/guia-completa-...`) con fallback por ID para no romper enlaces antiguos.
@@ -289,14 +289,14 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Flujo completo de `forgot-password` / `reset-password` vía API + páginas React dedicadas.
   - Envío asíncrono con colas de Laravel y pruebas con Mailpit/log en local.
 
-### [ ] `ISS-027` — Analíticas y estadísticas para creadores de guías y dashboard admin
+### [x] `ISS-027` — Analíticas y estadísticas para creadores de guías y dashboard admin
 - **Prioridad:** `P3` | **Área:** `Fullstack`
 - **Alcance:**
   - Contador de visitas únicas/vistas por guía (con protección básica contra inflación).
   - KPIs reales en `AdminDashboardPage` (total usuarios, juegos, guías, reportes pendientes con badge).
   - Resumen de impacto en `ProfilePage` y `UserPublicProfile` (total guías, media global, favoritos recibidos).
 
-### [ ] `ISS-028` — Auditoría y mejoras de accesibilidad (WCAG AA)
+### [x] `ISS-028` — Auditoría y mejoras de accesibilidad (WCAG AA)
 - **Prioridad:** `P3` | **Área:** `Frontend`
 - **Alcance:**
   - Verificar contraste de colores (especialmente rojo `#E70000` / `#660000` sobre fondo oscuro `#1A1A1A`).
@@ -307,17 +307,17 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 - **Alcance:**
   - Integrar `i18next` / `react-i18next` con selector de idioma persistente y archivos de traducción `es.json` / `en.json`.
 
-### [ ] `ISS-030` — Entorno reproducible con Docker Compose (desarrollo local en 1 comando)
+### [x] `ISS-030` — Entorno reproducible con Docker Compose (desarrollo local en 1 comando)
 - **Prioridad:** `P2` | **Área:** `Repo/Infra` | **Origen:** `[IA]`
 - **Alcance:**
   - Crear `docker-compose.yml` para desarrollo (PHP 8.2 + Composer, Node 20, opcional Mailpit) de modo que cualquier desarrollador o agente en Windows/Linux/macOS pueda levantar y testear el proyecto sin instalaciones manuales.
 
-### [ ] `ISS-031` — Optimización de carga de imágenes y almacenamiento
+### [x] `ISS-031` — Optimización de carga de imágenes y almacenamiento
 - **Prioridad:** `P3` | **Área:** `Fullstack` | **Origen:** `[IA]`
 - **Alcance:**
   - Validación de tamaño/formato incluyendo `webp`, `loading="lazy"` en tarjetas y secciones de guías, fallback elegante cuando falla la portada externa de RAWG, y compresión opcional al subir imágenes.
 
-### [ ] `ISS-032` — Borradores de guías (`draft` / `published`) y autoguardado local
+### [x] `ISS-032` — Borradores de guías (`draft` / `published`) y autoguardado local
 - **Prioridad:** `P3` | **Área:** `Fullstack` | **Origen:** `[IA]`
 - **Alcance:**
   - Añadir estado `status` (`draft`, `published`) a `guides` para que los autores puedan guardar guías a medias sin publicarlas todavía, más autoguardado en `localStorage` para no perder trabajo si se cierra la pestaña.
@@ -363,4 +363,12 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 | `ISS-016` | `<ProtectedRoute />`, `<AppLayout />`, `<Footer />`, `<NotFoundPage />` y guard de autoría en edición | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`5a3f147`) |
 | `ISS-017` | `<ConfirmModal />` accesible y reemplazo total de `window.alert`/`window.confirm` por `react-hot-toast` | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`3ca7fa9`) |
 | `ISS-018` | Suite de Feature tests backend (`GuideCrudAndPolicyTest`, `CommunityFeaturesTest`, `AdminAndReportsTest`) | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` |
-| `ISS-022` | Actualización completa de `Readme.md` eliminando referencias obsoletas | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` |
+| `ISS-022` | Actualización completa de `Readme.md` eliminando referencias obsoletas | Fase 2 | 2026-12-25 | `refactor/phase-2-architecture` (`a8e9be0`) |
+| `ISS-023` | Editor de guías v2: reordenar secciones, vista previa Markdown/vídeo/imagen | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`188ad17`) |
+| `ISS-024` | Filtros por categoría, búsqueda y ordenación en catálogo sincronizados con URL | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`3978119`, `188ad17`) |
+| `ISS-025` | Routing por slug/ID retrocompatible en juegos/guías y SEO básico (`useDocumentTitle`) | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`3978119`, `188ad17`) |
+| `ISS-027` | Analíticas: vistas deduplicadas por guía, KPIs de creador y dashboard admin | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`3978119`, `188ad17`) |
+| `ISS-028` | Accesibilidad: contraste mejorado, `:focus-visible`, skip-link, `Escape` y labels | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`188ad17`) |
+| `ISS-030` | Entorno de desarrollo reproducible con `docker-compose.yml` y Dockerfiles | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` |
+| `ISS-031` | Carga diferida (`loading="lazy"`), fallback de portadas y límite 2 MB en editor | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`188ad17`) |
+| `ISS-032` | Borradores de guías (`draft`/`published`) privados y autoguardado en `localStorage` | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`3978119`, `188ad17`) |

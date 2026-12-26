@@ -16,10 +16,10 @@ Aplicación web Full Stack para descubrir videojuegos, crear y consultar guías 
 - **Gestión segura de imágenes:** Subida de imágenes por sección de guía con validación de propiedad al actualizar y limpieza automática en disco al eliminar.
 
 ### Frontend (SPA con React 19 + TypeScript)
-- **Catálogo y búsqueda global:** Galería paginada de videojuegos, detalle con ordenación de guías y buscador global con debounce para juegos, guías y usuarios.
-- **Editor de guías por bloques:** Creación y edición de guías combinando texto **Markdown**, imágenes y vídeos embebidos (YouTube, YouTube Shorts y Vimeo).
-- **Interacción comunitaria:** Valoraciones con estrellas, comentarios, listas personales con actualización optimista (*Favoritos*, *Por Hacer*, *Completadas*) y sistema de reportes.
-- **Panel de Administración:** Gestión de videojuegos, usuarios, guías y cola de reportes con modales de confirmación accesibles y notificaciones (`react-hot-toast`).
+- **Catálogo, filtros y SEO:** Galería paginada de videojuegos filtrable por categoría, búsqueda y ordenación (sincronizada con la URL), URLs amigables por `slug` con fallback por ID y metadatos dinámicos (`document.title` y `meta[name="description"]`).
+- **Editor de guías v2 y borradores:** Creación y edición de guías por bloques (**Markdown** con vista previa en vivo, imágenes con preview instantáneo y límite de 2 MB, vídeos de YouTube/Shorts/Vimeo con vista previa), reordenación de secciones, estado `draft`/`published` y autoguardado local.
+- **Analíticas y comunidad:** Estadísticas de creador en perfiles, vistas deduplicadas por guía, valoraciones con estrellas, comentarios, listas personales con actualización optimista (*Favoritos*, *Por Hacer*, *Completadas*) y sistema de reportes.
+- **Panel de Administración:** KPIs globales en tiempo real, badge de reportes pendientes, gestión de videojuegos, usuarios, guías y cola de reportes con modales de confirmación accesibles (`react-hot-toast`).
 
 ---
 
@@ -36,7 +36,20 @@ Aplicación web Full Stack para descubrir videojuegos, crear y consultar guías 
 
 ## ⚙️ Instalación y Puesta en Marcha
 
-### Prerrequisitos
+### Opción rápida con Docker Compose (`docker-compose.yml`)
+
+```bash
+git clone https://github.com/mseligmann39/Guias.git
+cd Guias
+docker compose up --build
+```
+
+- **Frontend:** `http://localhost:5173`
+- **Backend API:** `http://localhost:8000/api`
+
+### Instalación manual
+
+#### Prerrequisitos
 - PHP >= 8.2 y Composer
 - Node.js >= 18 y npm
 
