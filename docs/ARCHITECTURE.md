@@ -62,19 +62,22 @@ erDiagram
 
 - **Públicas:**
   - `POST /api/register`, `POST /api/login` *(rate-limited `throttle:10,1`)*
+  - `POST /api/forgot-password`, `POST /api/reset-password` *(rate-limited `throttle:6,1`; reset revoca tokens activos)*
+  - `GET /api/email/verify/{id}/{hash}` *(URL firmada `signed` + `throttle:6,1`; redirige a `/login?verified=1` o devuelve JSON)*
   - `GET /api/games`, `GET /api/games/{game}` *(acepta ID o slug; `index` soporta `search`, `category_id`, `sort` y devuelve `guides_count`)*
   - `GET /api/categories`, `GET /api/categories/{category}`
   - `GET /api/guides`, `GET /api/guides/popular`, `GET /api/guides/user/{userId}`, `GET /api/guides/{guide}` *(acepta ID o slug; borradores privados salvo autor/admin; vistas deduplicadas)*
   - `GET /api/users/{user}`, `GET /api/users/{user}/stats` *(perfil público y estadísticas de creador sin email)*
   - `GET /api/search?q=...` *(rate-limited `throttle:30,1`, `min:3`, `max:100`, solo guías publicadas)*
-  - `POST /api/guides/{guide}/reports` *(alias legado: `/api/guias/{guide}/reporte`; anónimo o autenticado, `throttle:10,1`)*
+  - `POST /api/guides/{guide}/reports` *(alias legado: `/api/guias/{guide}/reporte`; solo guías publicadas, anónimo o autenticado, `throttle:10,1`)*
 - **Autenticadas (`auth:sanctum`):**
   - `POST /api/logout`, `GET /api/me`
-  - `GET /api/user`, `PUT /api/user/profile`, `GET /api/user/my-lists`
+  - `POST /api/email/verification-notification` *(reenvío de enlace de verificación, `throttle:6,1`)*
+  - `GET /api/user`, `PUT /api/user/profile`, `GET /api/user/my-lists` *(oculta borradores ajenos)*
   - `POST /api/guides`, `PUT /api/guides/{guide}`, `DELETE /api/guides/{guide}`
   - `POST /api/guides/{guide}/list-status`
   - `POST /api/guides/{guide}/comments`, `DELETE /api/comments/{comment}`
-  - `POST /api/guides/{guide}/ratings`
+  - `POST /api/guides/{guide}/ratings` *(devuelve `rating`, `average_rating` y `rating_count`)*
 - **Admin (`auth:sanctum` + `admin`):**
   - `GET /api/admin/stats` *(KPIs globales: usuarios, juegos, guías publicadas/borradores, reportes pendientes, comentarios, valoraciones, vistas)*
   - `POST /api/admin/games`, `PUT /api/admin/games/{game}`, `DELETE /api/admin/games/{game}`
@@ -107,10 +110,11 @@ app/
 ### 3.1 Estructura actual
 
 - **`src/config.ts`**: resuelve `API_URL`, `API_ORIGIN` y `buildStorageUrl()`.
-- **`src/context/`**: cliente Axios (`api.ts`) + contexto de autenticación (`AuthContext.ts`, `AuthProvider.tsx`, `auth.ts`).
-- **`src/pages/`**: vistas públicas (`HomePage`, `GameDetailPage`, `GuideDetailPage`, `UserPublicProfile`, `LoginPage`, `RegisterPage`), vistas privadas (`ProfilePage`, `EditProfilePage`, `CreateGuidePage`) y vistas admin (`pages/admin/*`).
-- **`src/components/`**: componentes de dominio (`CommentList`, `CommentInput`, `StarRating`, `StarInput`, `GuideListActions`, `ReporteModal`, `PopularGuides`, `UserGuides`, `UserList`), layout (`Header`, `MainLogo`, `Footer` sin usar) y UI (`Card`, `SearchBar`, `Button` sin usar).
-- **`src/types/index.ts`**: interfaces TypeScript compartidas (actualmente incompletas y duplicadas en varias páginas).
+- **`src/context/`**: cliente Axios centralizado (`api.ts`) + contexto único de autenticación (`AuthContext.ts`, `AuthProvider.tsx`).
+- **`src/pages/`**: vistas públicas (`HomePage`, `GameDetailPage`, `GuideDetailPage`, `UserPublicProfile`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `NotFoundPage`), vistas privadas (`ProfilePage`, `EditProfilePage`, `CreateGuidePage`) y vistas admin (`pages/admin/*`).
+- **`src/components/`**: componentes de dominio (`GuideSectionRenderer`, `CommentList`, `CommentInput`, `StarRating`, `StarInput`, `GuideListActions`, `ReporteModal`, `PopularGuides`, `CreatorStatsBar`, `UserGuides`, `UserList`), guardas (`ProtectedRoute`, `AdminProtectedRoute`), layout (`AppLayout`, `Header`, `Footer`, `MainLogo`) y UI (`Card`, `SearchBar`, `ConfirmModal`).
+- **`src/hooks/` y `src/lib/`**: `useDebounce`, `useDocumentTitle`, `videoEmbed.ts` y `errors.ts`.
+- **`src/types/index.ts`**: fuente única de contratos TypeScript alineados con los `JsonResource` del backend.
 
 ### 3.2 Arquitectura objetivo en Frontend (Fase 2)
 
@@ -132,15 +136,16 @@ src/
 
 ---
 
-## 4. Mapa de deuda técnica conocida
+## 4. Evolución pendiente (Backlog activo)
 
-Resumen rápido de las áreas críticas ya registradas como issues en `TASKS.md`:
+Las fases 1, 2 y 3 están prácticamente completadas en `master`. Los únicos puntos abiertos en `TASKS.md` son:
 
-1. **Auth fragmentada:** `routes/auth.php` + `Api/AuthController.php` + `AuthController.php` + mezcla cookie/token en frontend (`ISS-003`).
-2. **Seguridad de archivos y endpoints:** `image_path` sin whitelist (`ISS-002`), falta de `throttle` y límites de `per_page`/`limit` (`ISS-004`).
-3. **Bugs de integración:** `/guides/new` roto (`ISS-007`), `AdminReportDetail` 404 tras `ON DELETE CASCADE` (`ISS-005`), concatenación de `VITE_API_BASE_URL` (`ISS-006`), reporte anónimo con Bearer (`ISS-008`), claves nullable sin fallback (`ISS-009`), rollback de `guide_user` (`ISS-010`).
-4. **Estilos incompletos:** falta `@tailwindcss/typography` y tokens CSS no definidos (`ISS-011`).
-5. **Cobertura de tests y CI:** ausencia de tests de negocio y de pipeline GitHub Actions (`ISS-018`, `ISS-019`, `ISS-020`).
+1. **Tooling y tests Frontend con `npm` (`ISS-033`, `ISS-020`):** activar `typescript-eslint` sobre `.ts/.tsx` e incorporar Vitest + React Testing Library.
+2. **Caché de estado de servidor (`ISS-021`):** adoptar `@tanstack/react-query` (`ADR-004`).
+3. **Internacionalización (`ISS-029`):** selector `ES/EN` con `i18next` / `react-i18next`.
+4. **Refactor interno opcional (`ISS-036`):** extraer `SyncGuideSectionsAction` desde `GuideController`.
+
+Consulta `docs/HANDOFF.md` para los pasos exactos de validación y continuación en cualquier máquina remota.
 
 ---
 

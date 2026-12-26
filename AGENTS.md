@@ -5,9 +5,10 @@ Este documento define las normas, convenciones, límites de autonomía y criteri
 > **Lectura obligatoria al iniciar cualquier sesión:**
 > 1. `AGENTS.md` (este archivo — reglas y estándares)
 > 2. `TASKS.md` (estado actual del backlog, issues activas y prioridades)
-> 3. `docs/DECISIONS.md` (ADRs — decisiones técnicas vigentes y pendientes)
-> 4. `docs/ARCHITECTURE.md` (arquitectura actual y objetivo)
-> 5. `docs/AI_WORKFLOW.md` (flujo operativo paso a paso)
+> 3. `docs/HANDOFF.md` (estado de la última sesión, verificación pendiente y guía de continuación en remoto)
+> 4. `docs/DECISIONS.md` (ADRs — decisiones técnicas vigentes y pendientes)
+> 5. `docs/ARCHITECTURE.md` (arquitectura actual y objetivo)
+> 6. `docs/AI_WORKFLOW.md` (flujo operativo paso a paso)
 
 ---
 
