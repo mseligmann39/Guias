@@ -18,8 +18,8 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 | :--- | :--- | :--- |
 | **Fase 1** | Estabilización, seguridad, higiene del repo y bugs críticos (`ISS-001` a `ISS-011` + `ISS-019`) | Auditada, corregida y fusionada en `master` (`ISS-019` GitHub Actions desactivada a petición del propietario) |
 | **Fase 2** | Arquitectura profesional, diseño consistente y tests (`ISS-012` a `ISS-022`) | Auditada, corregida y fusionada en `master` (`ISS-020` y `ISS-021` pendientes de `npm` local/Docker) |
-| **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Avanzada en `feat/phase-3-product-evolution` (`ISS-023..025`, `ISS-027..028`, `ISS-030..032` completadas; `ISS-026` SMTP e `ISS-029` i18n pendientes) |
-| **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo (`ISS-033` pendiente de `npm`) |
+| **Fase 3** | Evolución de producto, UX avanzada y diferenciadores de portfolio (`ISS-023` a `ISS-032`) | Prácticamente completada y fusionada en `master` (`ISS-023..028` e `ISS-030..032` completadas; solo `ISS-029` i18n pendiente de `npm`) |
+| **Backlog IA** | Propuestas autónomas detectadas por agentes durante auditorías y desarrollo | Vivo (`ISS-034` e `ISS-035` completadas; `ISS-033` pendiente de `npm`; `ISS-036` lista para tomar) |
 
 ---
 
@@ -283,11 +283,11 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Soportar navegación por slug (`/games/the-witcher-3`, `/guides/guia-completa-...`) con fallback por ID para no romper enlaces antiguos.
   - Títulos dinámicos (`document.title`) y metadatos básicos por vista.
 
-### [ ] `ISS-026` — Recuperación de contraseña y verificación de email
-- **Prioridad:** `P2` | **Área:** `Fullstack` | **Dependencia:** `ADR-001` y decisión de proveedor SMTP
+### [x] `ISS-026` — Recuperación de contraseña y verificación de email
+- **Prioridad:** `P2` | **Área:** `Fullstack` | **Dependencia:** `ADR-001` y `ADR-008`
 - **Alcance:**
-  - Flujo completo de `forgot-password` / `reset-password` vía API + páginas React dedicadas.
-  - Envío asíncrono con colas de Laravel y pruebas con Mailpit/log en local.
+  - Flujo completo de `forgot-password` / `reset-password` stateless vía API (`throttle:6,1`, prevención de enumeración de emails y revocación de tokens Sanctum al restablecer) + páginas React dedicadas (`ForgotPasswordPage`, `ResetPasswordPage`).
+  - Verificación de email stateless mediante URL firmada (`GET /api/email/verify/{id}/{hash}`) y reenvío desde perfil (`POST /api/email/verification-notification`), pruebas con `Notification::fake()` y contenedor **Mailpit** (`:8025`) en `docker-compose.yml`.
 
 ### [x] `ISS-027` — Analíticas y estadísticas para creadores de guías y dashboard admin
 - **Prioridad:** `P3` | **Área:** `Fullstack`
@@ -337,6 +337,32 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
   - Configurar `files: ['**/*.{ts,tsx}']` en `frontend/eslint.config.js` con las reglas recomendadas de React Hooks y TypeScript.
   - Verificar que `npm run lint` pasa sin errores sobre todo `frontend/src/`.
 
+### [x] `ISS-034` — Blindar privacidad de borradores frente a interacciones públicas y filtración en listas
+- **Prioridad:** `P1` | **Área:** `Backend` | **Origen:** `[IA]`
+- **Archivos afectados:** `backend/app/Models/Guide.php`, `backend/app/Http/Controllers/Api/V1/{CommentController,RatingController,GuideReportController,UserListController}.php`, `backend/tests/Feature/PhaseThreeFeaturesTest.php`
+- **Problema / Oportunidad:** Aunque `GuideController::show` ocultaba los borradores (`status = 'draft'`), los endpoints de escritura `POST /guides/{guide}/comments`, `/ratings`, `/reports` y `/list-status` aceptaban IDs de borradores privados, y `GET /user/my-lists` seguía devolviendo guías ajenas si el autor las revertía a borrador.
+- **Criterios de aceptación:**
+  - Rechazar con `404` comentarios, valoraciones y reportes sobre guías no publicadas, y list-status cuando la guía no sea visible para el usuario.
+  - Filtrar `savedGuides()` en `UserListController::index` para ocultar borradores ajenos y precargar `user`, `game` y agregados de rating sin N+1.
+  - Añadir test de regresión verificando todos los vectores anteriores.
+
+### [x] `ISS-035` — Optimizar interacciones sin recarga completa en `GuideDetailPage`, borrado directo y limpieza final
+- **Prioridad:** `P2` | **Área:** `Fullstack` | **Origen:** `[IA]`
+- **Archivos afectados:** `backend/app/Http/Controllers/Api/V1/RatingController.php`, `frontend/src/pages/GuideDetailPage.tsx`, `frontend/src/components/{StarInput,CommentInput,PopularGuides,UserList}.tsx`, `backend/routes/auth.php`, `backend/app/Http/Controllers/Auth/*`
+- **Problema / Oportunidad:** Votar o comentar en `GuideDetailPage` disparaba una recarga completa de toda la guía; faltaba botón de eliminar guía con `ConfirmModal` en la propia vista de detalle; quedaban `console.error` residuales en tres componentes y controladores de sesión Breeze huérfanos sin enrutar.
+- **Criterios de aceptación:**
+  - Devolver `average_rating` y `rating_count` actualizados en `RatingController::store` y actualizar comentarios/valoraciones en memoria en `GuideDetailPage`.
+  - Añadir botón `Eliminar` con `<ConfirmModal />` en `GuideDetailPage` para autor/admin y ocultar acciones públicas cuando la guía está en `draft`.
+  - Eliminar los últimos `console.error` en frontend y retirar controladores/rutas Breeze huérfanos desconectados desde `ADR-001`.
+
+### [ ] `ISS-036` — Extraer `SyncGuideSectionsAction` para adelgazar `GuideController`
+- **Prioridad:** `P3` | **Área:** `Backend` | **Origen:** `[IA]`
+- **Archivos afectados:** `backend/app/Actions/SyncGuideSectionsAction.php` (nuevo), `backend/app/Http/Controllers/Api/V1/GuideController.php`
+- **Problema / Oportunidad:** `GuideController::store` y `GuideController::update` concentran la lógica transaccional de subida, conservación con whitelist y borrado de imágenes de secciones. Extraerla a una clase `Action` dedicada cumplirá al 100% la arquitectura objetivo de `docs/ARCHITECTURE.md` (sección 2.3) y facilitará tests unitarios aislados.
+- **Criterios de aceptación:**
+  - Crear `App\Actions\SyncGuideSectionsAction` encapsulando creación, actualización segura de `image_path` y limpieza en `Storage::disk('public')`.
+  - Delegar desde `GuideController::store` y `GuideController::update` manteniendo todos los tests de `GuideImageSecurityTest` y `GuideCrudAndPolicyTest` en verde.
+
 ---
 
 ## Registro de Issues Completadas
@@ -372,3 +398,6 @@ Este archivo es la **fuente única de verdad de trabajo pendiente, en curso y co
 | `ISS-030` | Entorno de desarrollo reproducible con `docker-compose.yml` y Dockerfiles | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` |
 | `ISS-031` | Carga diferida (`loading="lazy"`), fallback de portadas y límite 2 MB en editor | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`188ad17`) |
 | `ISS-032` | Borradores de guías (`draft`/`published`) privados y autoguardado en `localStorage` | Fase 3 | 2026-12-26 | `feat/phase-3-product-evolution` (`3978119`, `188ad17`) |
+| `ISS-034` | Blindaje de borradores privados en comentarios, ratings, reportes y listas guardadas | Backlog IA | 2026-12-26 | `feat/sprint-security-auth-handoff` (`cbe1480`) |
+| `ISS-035` | Actualización en memoria en `GuideDetailPage`, borrado con modal y limpieza final Breeze/`console` | Backlog IA | 2026-12-26 | `feat/sprint-security-auth-handoff` (`35a1e8c`) |
+| `ISS-026` | Recuperación de contraseña, verificación de email firmada, páginas React y Mailpit en Docker | Fase 3 | 2026-12-26 | `feat/sprint-security-auth-handoff` (`6b8910c`) |

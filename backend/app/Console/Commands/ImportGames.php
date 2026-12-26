@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Category;
+use App\Models\Game;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
-use App\Models\Game;
-use App\Models\Category;
-use Illuminate\Support\Str;
+
 class ImportGames extends Command
 {
     protected $signature = 'import:games';

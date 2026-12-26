@@ -1,14 +1,22 @@
 import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { postRating } from '../context/api';
+import { getApiErrorMessage } from '@/lib/errors';
 
 type Size = 'sm' | 'md' | 'lg';
+
+export interface RatingUpdateResult {
+  rating: number;
+  average_rating?: number;
+  rating_count?: number;
+}
 
 interface StarInputProps {
   guideId: string | number;
   initialValue?: number;
   disabled?: boolean;
   size?: Size;
-  onRatingSubmitted?: () => void;
+  onRatingSubmitted?: (result: RatingUpdateResult) => void;
 }
 
 const StarInput: React.FC<StarInputProps> = ({
@@ -45,12 +53,16 @@ const StarInput: React.FC<StarInputProps> = ({
     setIsSubmitting(true);
     
     try {
-      await postRating(guideId, rating);
-      // Call the callback to refresh the parent component
-      onRatingSubmitted?.();
-    } catch (error) {
-      console.error('Error al enviar la valoración:', error);
-      // Revert the value if there's an error
+      const response = await postRating(guideId, rating);
+      const data = response.data as Partial<RatingUpdateResult> | undefined;
+      toast.success('Valoración guardada');
+      onRatingSubmitted?.({
+        rating,
+        average_rating: data?.average_rating,
+        rating_count: data?.rating_count,
+      });
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'No se pudo guardar tu valoración.'));
       setValue(previousValue);
       setHasRated(previousValue > 0);
     } finally {

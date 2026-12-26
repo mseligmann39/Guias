@@ -11,7 +11,7 @@ Aplicación web Full Stack para descubrir videojuegos, crear y consultar guías 
 ### Backend (API REST con Laravel 12)
 - **API RESTful estructurada:** Endpoints para `Games`, `Categories`, `Guides` (con secciones dinámicas), `Comments`, `Ratings`, `UserLists`, `Search`, `GuideReports` y panel `Admin`.
 - **Arquitectura limpia:** Validación mediante `FormRequest`, autorización con `Policy` (`GuidePolicy`, `CommentPolicy`) + middleware `admin`, y contratos JSON controlados con `JsonResource` (sin exposición de datos privados en rutas públicas).
-- **Autenticación segura:** Laravel Sanctum (Bearer Tokens stateless multi-dispositivo con expiración configurable vía `.env` y rate limiting `throttle`).
+- **Autenticación segura:** Laravel Sanctum (Bearer Tokens stateless multi-dispositivo con expiración configurable vía `.env`, rate limiting `throttle`, recuperación de contraseña con revocación de sesiones previas y verificación de correo por URL firmada).
 - **Importación de catálogo real:** Comando Artisan (`php artisan import:games`) conectado a la API de **RAWG.io**, con fallback automático a factories en local si no hay API key.
 - **Gestión segura de imágenes:** Subida de imágenes por sección de guía con validación de propiedad al actualizar y limpieza automática en disco al eliminar.
 
@@ -46,6 +46,7 @@ docker compose up --build
 
 - **Frontend:** `http://localhost:5173`
 - **Backend API:** `http://localhost:8000/api`
+- **Mailpit (bandeja de correos local):** `http://localhost:8025`
 
 ### Instalación manual
 
@@ -116,6 +117,7 @@ Todo el plan evolutivo, arquitectura y normas de desarrollo (incluyendo trabajo 
 
 - **[`AGENTS.md`](AGENTS.md)** — Estándares de código, seguridad, Git y Definition of Done.
 - **[`TASKS.md`](TASKS.md)** — Backlog completo de issues organizadas por fases (`Fase 1 → Fase 2 → Fase 3`).
+- **[`docs/HANDOFF.md`](docs/HANDOFF.md)** — Estado actual, validación pendiente y guía paso a paso para continuar en remoto.
 - **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** — Diagramas de arquitectura, modelo ER y estructura objetivo.
 - **[`docs/DECISIONS.md`](docs/DECISIONS.md)** — Architecture Decision Records (ADRs).
 - **[`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md)** — Flujo de desarrollo iterativo y mejora continua.

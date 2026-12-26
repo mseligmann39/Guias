@@ -22,6 +22,11 @@ use Illuminate\Support\Facades\Route;
 // Public auth endpoints (rate-limited)
 Route::post('/register', [ApiAuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [ApiAuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/forgot-password', [ApiAuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
+Route::post('/reset-password', [ApiAuthController::class, 'resetPassword'])->middleware('throttle:6,1');
+Route::get('/email/verify/{id}/{hash}', [ApiAuthController::class, 'verifyEmail'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('api.verification.verify');
 
 // Public resources
 Route::apiResource('games', GameController::class)->only(['index', 'show']);
@@ -42,6 +47,8 @@ Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [ApiAuthController::class, 'logout']);
     Route::get('/me', [ApiAuthController::class, 'me']);
+    Route::post('/email/verification-notification', [ApiAuthController::class, 'sendVerificationEmail'])
+        ->middleware('throttle:6,1');
 
     Route::prefix('user')->group(function () {
         Route::get('', fn (Request $request) => response()->json(new UserPrivateResource($request->user())));

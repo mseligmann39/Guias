@@ -77,3 +77,16 @@ Este documento registra las decisiones arquitectónicas relevantes de **TGuias**
   - Usar **una rama por fase** (ej. `fix/phase-1-stabilization`) con **commits atómicos por issue** siguiendo Conventional Commits.
   - Actualizar `TASKS.md` en cada entrega y añadir nuevas issues descubiertas marcadas con `[IA]`.
   - Nunca subir secretos ni reescribir historial remoto (`--force`) sin confirmación explícita del propietario.
+
+---
+
+## ADR-008 — Recuperación de contraseña y verificación de email stateless
+- **Estado:** `Aceptada` (2026-12-26)
+- **Contexto:** Tras unificar la autenticación en Sanctum Bearer Tokens stateless (`ADR-001`), quedaban pendientes los flujos de recuperación de contraseña y verificación de correo (`ISS-026`) sin depender de cookies de sesión ni atar el repositorio a un proveedor SMTP externo de pago.
+- **Decisión:**
+  - Exponer `POST /api/forgot-password` y `POST /api/reset-password` con `throttle:6,1` y `FormRequest` dedicados:
+    - `forgot-password` devuelve siempre respuesta neutra `200` para impedir enumeración de correos registrados.
+    - `reset-password` invalida todos los tokens Sanctum previos del usuario (`$user->tokens()->delete()`) al cambiar la contraseña.
+  - Implementar la verificación de email mediante ruta pública firmada HMAC con expiración (`GET /api/email/verify/{id}/{hash}`, middleware `signed` + `throttle:6,1`), de modo que funcione al abrir el enlace desde cualquier cliente de correo sin requerir sesión previa en el navegador, redirigiendo al frontend (`/login?verified=1`) o respondiendo JSON según `Accept`.
+  - No bloquear rutas existentes con middleware `verified` para no romper cuentas ya activas en producción; mostrar estado de verificación y botón de reenvío (`POST /api/email/verification-notification`) en `ProfilePage`.
+  - En desarrollo local, usar `MAIL_MAILER=log` por defecto o **Mailpit** (`http://localhost:8025`) incluido en `docker-compose.yml`; en producción (Hostinger), configurar cualquier servidor SMTP estándar únicamente mediante variables `MAIL_*` en `.env`.

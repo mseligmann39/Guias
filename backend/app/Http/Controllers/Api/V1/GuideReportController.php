@@ -13,6 +13,10 @@ class GuideReportController extends Controller
 {
     public function store(StoreGuideReportRequest $request, Guide $guide): JsonResponse
     {
+        if (! $guide->isPublished()) {
+            return response()->json(['message' => 'Guide not found'], 404);
+        }
+
         $data = $request->validated();
 
         $reporte = ReporteGuia::create([

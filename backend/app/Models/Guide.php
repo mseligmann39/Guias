@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -33,6 +33,20 @@ class Guide extends Model
     public function scopePublished($query)
     {
         return $query->where('status', 'published');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published';
+    }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        if ($this->isPublished()) {
+            return true;
+        }
+
+        return $user !== null && ((int) $user->id === (int) $this->user_id || (bool) $user->is_admin);
     }
 
     public function resolveRouteBinding($value, $field = null)

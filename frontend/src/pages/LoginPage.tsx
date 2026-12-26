@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import MainLogo from '../components/layout/MainLogo';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { getApiErrorMessage } from '@/lib/errors';
@@ -14,7 +14,10 @@ function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
+  const isEmailVerifiedNotice = searchParams.get('verified') === '1';
+  const isPasswordResetNotice = searchParams.get('reset') === '1';
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,8 +40,18 @@ function LoginPage() {
       </div>
       <div className="max-w-md mx-auto bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg p-8">
         <h1 className="text-3xl font-bold text-[var(--color-text-primary)] mb-6 text-center">Iniciar Sesión</h1>
+        {isEmailVerifiedNotice && (
+          <div role="status" className="p-3 bg-emerald-900/30 border border-emerald-700 text-emerald-200 rounded mb-4 text-sm">
+            Tu correo electrónico ha sido verificado correctamente.
+          </div>
+        )}
+        {isPasswordResetNotice && (
+          <div role="status" className="p-3 bg-emerald-900/30 border border-emerald-700 text-emerald-200 rounded mb-4 text-sm">
+            Tu contraseña se ha actualizado. Inicia sesión con tus nuevas credenciales.
+          </div>
+        )}
         {error && (
-          <div className="p-3 bg-red-900/30 border border-red-700 text-red-200 rounded mb-4">{error}</div>
+          <div role="alert" className="p-3 bg-red-900/30 border border-red-700 text-red-200 rounded mb-4">{error}</div>
         )}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
@@ -61,6 +74,11 @@ function LoginPage() {
             autoComplete="current-password"
             className="p-3 border border-[var(--color-accent)] rounded text-base bg-[var(--color-background)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
           />
+          <div className="flex justify-end -mt-1">
+            <Link to="/forgot-password" className="text-sm text-[var(--color-primary)] hover:underline">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
           <button
             type="submit"
             disabled={isSubmitting}

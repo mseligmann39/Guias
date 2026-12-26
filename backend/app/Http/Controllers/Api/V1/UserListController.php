@@ -14,8 +14,13 @@ class UserListController extends Controller
 {
     public function update(UpdateGuideListStatusRequest $request, Guide $guide): JsonResponse
     {
-        $validated = $request->validated();
         $user = $request->user();
+
+        if (! $guide->isVisibleTo($user)) {
+            return response()->json(['message' => 'Guide not found'], 404);
+        }
+
+        $validated = $request->validated();
 
         $isFavorite = (bool) $validated['is_favorite'];
         $progressStatus = $validated['progress_status'] ?? null;
@@ -46,19 +51,25 @@ class UserListController extends Controller
     {
         $user = $request->user();
 
-        $favorites = $user->savedGuides()
+        $baseQuery = fn () => $user->savedGuides()
+            ->where(function ($query) use ($user) {
+                $query->where('guides.status', 'published')
+                    ->orWhere('guides.user_id', $user->id);
+            })
+            ->with(['user', 'game'])
+            ->withAvg('ratings', 'rating')
+            ->withCount('ratings');
+
+        $favorites = $baseQuery()
             ->wherePivot('is_favorite', true)
-            ->with('game')
             ->get();
 
-        $todo = $user->savedGuides()
+        $todo = $baseQuery()
             ->wherePivot('progress_status', 'todo')
-            ->with('game')
             ->get();
 
-        $completed = $user->savedGuides()
+        $completed = $baseQuery()
             ->wherePivot('progress_status', 'completed')
-            ->with('game')
             ->get();
 
         return response()->json([
