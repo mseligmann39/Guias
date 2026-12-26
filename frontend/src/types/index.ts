@@ -6,6 +6,7 @@ export interface PublicUser {
 
 export interface User extends PublicUser {
   email?: string;
+  email_verified_at?: string | null;
   is_admin?: boolean;
   created_at?: string;
 }

@@ -153,3 +153,20 @@ export const getAdminReport = (reporteId: number | string) => {
 export const updateAdminReport = (reporteId: number | string, data: { estado: 'pendiente' | 'revisado' | 'ignorado' }) => {
   return api.put(`/admin/reports/${reporteId}`, data);
 };
+
+export const requestPasswordReset = (email: string) => {
+  return api.post<{ message: string }>('/forgot-password', { email });
+};
+
+export const resetPassword = (payload: {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}) => {
+  return api.post<{ message: string }>('/reset-password', payload);
+};
+
+export const resendVerificationEmail = () => {
+  return api.post<{ message: string; already_verified?: boolean }>('/email/verification-notification');
+};

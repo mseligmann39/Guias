@@ -8,6 +8,8 @@ import GameDetailPage from './pages/GameDetailPage';
 import GuideDetailPage from './pages/GuideDetailPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import ProfilePage from './pages/ProfilePage';
 import CreateGuidePage from './pages/CreateGuidePage';
 import EditProfilePage from './pages/EditProfilePage';
@@ -26,6 +28,9 @@ function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/password-reset/:token" element={<ResetPasswordPage />} />
 
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
