@@ -19,8 +19,8 @@ function UserLists() {
       try {
         const response = await getUserLists();
         setLists(response.data);
-      } catch (err) {
-        console.error('Error al cargar las listas:', err);
+      } catch {
+        setLists(null);
       } finally {
         setLoading(false);
       }

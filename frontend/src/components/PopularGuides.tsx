@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/context/api';
+import { getApiErrorMessage } from '@/lib/errors';
 import type { Guide } from '@/types';
 
 const PopularGuides: React.FC = () => {
@@ -13,9 +14,8 @@ const PopularGuides: React.FC = () => {
       try {
         const response = await api.get<Guide[]>('/guides/popular');
         setGuides(response.data);
-      } catch (err) {
-        console.error('Error fetching popular guides:', err);
-        setError('Error al cargar las guías populares');
+      } catch (err: unknown) {
+        setError(getApiErrorMessage(err, 'Error al cargar las guías populares'));
       } finally {
         setIsLoading(false);
       }

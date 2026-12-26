@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { postComment } from '../context/api';
 import { getApiErrorMessage } from '@/lib/errors';
+import type { Comment as CommentType } from '@/types';
 
 interface CommentInputProps {
   guideId: string | number;
-  onCommentPosted?: () => void;
+  onCommentPosted?: (newComment?: CommentType) => void;
 }
 
 const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted }) => {
@@ -15,7 +17,8 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!comment.trim()) {
+    const trimmed = comment.trim();
+    if (!trimmed) {
       setError('El comentario no puede estar vacío');
       return;
     }
@@ -24,10 +27,11 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
     setError(null);
 
     try {
-      await postComment(guideId, comment);
+      const response = await postComment(guideId, trimmed);
       setComment('');
+      toast.success('Comentario publicado');
       if (onCommentPosted) {
-        onCommentPosted();
+        onCommentPosted(response.data as CommentType);
       }
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, 'Error al publicar el comentario. Inténtalo de nuevo.'));

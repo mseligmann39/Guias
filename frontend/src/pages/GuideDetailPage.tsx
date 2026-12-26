@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import api from '@/context/api';
 import { useAuth } from '@/context/AuthContext';
 import { buildStorageUrl } from '@/config';
@@ -9,9 +10,10 @@ import type { Guide, Comment as CommentType } from '@/types';
 import CommentList from '../components/CommentList';
 import CommentInput from '../components/CommentInput';
 import StarRating from '../components/StarRating';
-import StarInput from '@/components/StarInput';
+import StarInput, { type RatingUpdateResult } from '@/components/StarInput';
 import GuideListActions from '@/components/GuideListActions';
 import GuideSectionRenderer from '@/components/GuideSectionRenderer';
+import ConfirmModal from '@/components/ui/ConfirmModal';
 
 const resolveUserAvatar = (icon?: string | null) => {
   if (!icon) {
@@ -36,12 +38,15 @@ const resolveUserAvatar = (icon?: string | null) => {
 
 const GuideDetailPage: React.FC = () => {
   const { guideId } = useParams<{ guideId: string }>();
+  const navigate = useNavigate();
   const { user: currentUser, loading: userLoading } = useAuth();
 
   const [guide, setGuide] = useState<Guide | null>(null);
   const [comments, setComments] = useState<CommentType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   useDocumentTitle(guide?.title);
 
@@ -91,6 +96,49 @@ const GuideDetailPage: React.FC = () => {
   );
   const authorAvatar = guide.user ? resolveUserAvatar(guide.user.profileIcon) : null;
 
+  const handleConfirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await api.delete(`/guides/${guide.id}`);
+      toast.success('Guía eliminada correctamente');
+      setShowDeleteModal(false);
+      if (guide.game) {
+        navigate(`/games/${guide.game.slug || guide.game.id}`);
+      } else {
+        navigate('/profile');
+      }
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'No se pudo eliminar la guía.'));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleRatingSubmitted = (result: RatingUpdateResult) => {
+    if (typeof result.average_rating === 'number' && typeof result.rating_count === 'number') {
+      setGuide(prev =>
+        prev
+          ? {
+              ...prev,
+              user_rating: result.rating,
+              average_rating: result.average_rating,
+              rating_count: result.rating_count,
+            }
+          : prev
+      );
+      return;
+    }
+    void fetchGuideData();
+  };
+
+  const handleCommentPosted = (newComment?: CommentType) => {
+    if (newComment && newComment.id) {
+      setComments(prev => [...prev, newComment]);
+      return;
+    }
+    void fetchGuideData();
+  };
+
   return (
     <main className="max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto p-6">
         <article className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg p-8 shadow-lg">
@@ -124,16 +172,27 @@ const GuideDetailPage: React.FC = () => {
                 </p>
               )}
             </div>
-            <div className="mt-4 sm:mt-0 flex items-center gap-3 self-start sm:self-center">
+            <div className="mt-4 sm:mt-0 flex flex-wrap items-center gap-3 self-start sm:self-center">
               {canEdit && (
-                <Link
-                  to={`/guides/edit/${guide.id}`}
-                  className="px-5 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition-colors"
-                >
-                  Editar Guía
-                </Link>
+                <>
+                  <Link
+                    to={`/guides/edit/${guide.id}`}
+                    className="px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition-colors"
+                  >
+                    Editar Guía
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteModal(true)}
+                    className="px-4 py-2 bg-red-600 text-white font-medium rounded hover:bg-red-700 transition-colors"
+                  >
+                    Eliminar
+                  </button>
+                </>
               )}
-              <GuideListActions guideId={guide.id} initialStatus={guide.list_status} />
+              {guide.status !== 'draft' && (
+                <GuideListActions guideId={guide.id} initialStatus={guide.list_status} />
+              )}
             </div>
           </div>
 
@@ -183,13 +242,13 @@ const GuideDetailPage: React.FC = () => {
               />
             </div>
 
-            {currentUser && (
+            {currentUser && guide.status !== 'draft' && (
               <div className="mt-4">
                 <p className="text-sm text-[var(--color-text-secondary)] mb-1">Tu valoración:</p>
                 <StarInput
                   guideId={guide.id}
                   initialValue={guide.user_rating || 0}
-                  onRatingSubmitted={() => { void fetchGuideData(); }}
+                  onRatingSubmitted={handleRatingSubmitted}
                 />
               </div>
             )}
@@ -211,13 +270,23 @@ const GuideDetailPage: React.FC = () => {
         <section className="mt-8">
           <CommentList comments={comments} />
 
-          {currentUser && (
+          {currentUser && guide.status !== 'draft' && (
             <CommentInput
               guideId={guide.id}
-              onCommentPosted={() => { void fetchGuideData(); }}
+              onCommentPosted={handleCommentPosted}
             />
           )}
         </section>
+
+        <ConfirmModal
+          open={showDeleteModal}
+          title="Eliminar guía"
+          message={`¿Estás seguro de que quieres eliminar "${guide.title}"? Esta acción no se puede deshacer.`}
+          confirmLabel="Eliminar"
+          isLoading={isDeleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setShowDeleteModal(false)}
+        />
       </main>
   );
 };
