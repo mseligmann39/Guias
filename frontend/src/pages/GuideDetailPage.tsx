@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '@/context/api';
 import { useAuth } from '@/context/AuthContext';
 import { buildStorageUrl } from '@/config';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { getApiErrorMessage } from '@/lib/errors';
 import type { Guide, Comment as CommentType } from '@/types';
 import CommentList from '../components/CommentList';
@@ -41,6 +42,8 @@ const GuideDetailPage: React.FC = () => {
   const [comments, setComments] = useState<CommentType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  useDocumentTitle(guide?.title);
 
   const fetchGuideData = useCallback(async () => {
     if (!guideId) return;
@@ -91,16 +94,29 @@ const GuideDetailPage: React.FC = () => {
   return (
     <main className="max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-7xl mx-auto p-6">
         <article className="bg-[#2a2a2a] border border-[var(--color-accent)] rounded-lg p-8 shadow-lg">
+          {guide.status === 'draft' && (
+            <div className="mb-6 p-3 rounded bg-amber-900/40 border border-amber-600 text-amber-200 text-sm font-medium">
+              Esta guía es un <strong>borrador privado</strong>: solo tú y los administradores podéis verla hasta que la publiques.
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6 pb-4 border-b border-[var(--color-accent)]">
             <div>
-              <h1 className="text-3xl font-bold text-[var(--color-text-primary)]">
-                {guide.title}
-              </h1>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-3xl font-bold text-[var(--color-text-primary)]">
+                  {guide.title}
+                </h1>
+                {guide.status === 'draft' && (
+                  <span className="px-2.5 py-0.5 text-xs font-semibold rounded bg-amber-900/50 border border-amber-600 text-amber-200">
+                    Borrador
+                  </span>
+                )}
+              </div>
               {guide.game && (
                 <p className="text-lg text-[var(--color-text-secondary)] mt-2">
                   Para:
                   <Link
-                    to={`/games/${guide.game.id}`}
+                    to={`/games/${guide.game.slug || guide.game.id}`}
                     className="text-[var(--color-primary)] hover:underline ml-1"
                   >
                     {guide.game.title}
@@ -150,6 +166,9 @@ const GuideDetailPage: React.FC = () => {
                 </p>
                 <p className="text-sm text-[var(--color-text-secondary)]">
                   Publicado el: {new Date(guide.created_at || '').toLocaleDateString()}
+                  {typeof guide.views === 'number' && (
+                    <> • {guide.views} {guide.views === 1 ? 'vista' : 'vistas'}</>
+                  )}
                 </p>
               </div>
             </div>

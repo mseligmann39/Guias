@@ -15,7 +15,7 @@ function GuideList({ guides }: GuideListProps) {
       {guides.map(guide => (
         <li key={guide.id}>
           <Link
-            to={`/guides/${guide.id}`}
+            to={`/guides/${guide.slug || guide.id}`}
             className="block p-3 bg-[#1e1e1e] border border-[var(--color-border)] rounded hover:border-[var(--color-primary)] transition-colors text-[var(--color-text-primary)]"
           >
             <span className="font-medium">{guide.title}</span>

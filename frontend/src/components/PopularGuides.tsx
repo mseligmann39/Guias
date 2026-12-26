@@ -52,7 +52,7 @@ const PopularGuides: React.FC = () => {
 
           return (
             <Link
-              to={`/guides/${guide.id}`}
+              to={`/guides/${guide.slug || guide.id}`}
               key={guide.id}
               className="block p-3 hover:bg-[#3a3a3a] rounded transition-all duration-300 hover:scale-105 hover:shadow-xl"
             >

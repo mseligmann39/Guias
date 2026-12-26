@@ -23,6 +23,7 @@ export interface Game {
   description?: string;
   cover_image_url?: string | null;
   release_date?: string | null;
+  guides_count?: number;
   categories?: Category[];
   guides?: Guide[];
 }
@@ -54,6 +55,8 @@ export interface Guide {
   id: number;
   title: string;
   slug?: string;
+  views?: number;
+  status?: 'draft' | 'published';
   game_id?: number | null;
   user_id?: number;
   created_at?: string;
@@ -104,4 +107,29 @@ export interface GuideReport {
   detalle_opcional?: string | null;
   estado: ReporteEstado;
   created_at: string;
+}
+
+export interface CreatorStats {
+  guides_count: number;
+  average_rating: number | null;
+  favorites_received: number;
+  total_views: number;
+}
+
+export interface AdminStats {
+  total_users: number;
+  total_games: number;
+  total_guides: number;
+  published_guides: number;
+  draft_guides: number;
+  pending_reports: number;
+  total_comments: number;
+  total_ratings: number;
+  total_views: number;
+}
+
+export interface SearchResults {
+  games: Array<Pick<Game, 'id' | 'title' | 'slug' | 'cover_image_url'>>;
+  guides: Array<Pick<Guide, 'id' | 'title' | 'slug' | 'game_id'>>;
+  users: PublicUser[];
 }

@@ -121,6 +121,18 @@ export const getPublicUser = (userId: string | number) => {
   return api.get(`/users/${userId}`);
 };
 
+export const getUserStats = (userId: string | number) => {
+  return api.get(`/users/${userId}/stats`);
+};
+
+export const getCategories = () => {
+  return api.get('/categories');
+};
+
+export const getAdminStats = () => {
+  return api.get('/admin/stats');
+};
+
 export default api;
 
 export const postGuideReport = (
