@@ -147,4 +147,4 @@ Resumen rápido de las áreas críticas ya registradas como issues en `TASKS.md`
 
 - **Local:** PHP 8.2+, Composer, Node.js 18+, SQLite. *(Nota: en la estación Windows actual puede ser necesario instalar WSL/PHP/Node o usar Docker Compose — ver `ISS-030`.)*
 - **Producción:** Hostinger (`https://tguias.seligmann.es`), MySQL, almacenamiento local en `storage/app/public` expuesto vía `public/storage`.
-- **CI (objetivo `ISS-019`):** GitHub Actions ejecutando tests de backend, Pint, TypeScript check, ESLint y build de producción en cada PR/push.
+- **Verificación local/Docker:** tests de backend (`php artisan test`), Pint, TypeScript check (`npx tsc --noEmit`), ESLint y build de producción (`npm run build`) en local o con `docker compose` (`ISS-030`). *(GitHub Actions fue eliminado a petición del propietario para evitar costes de facturación.)*

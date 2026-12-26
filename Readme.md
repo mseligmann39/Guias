@@ -25,12 +25,12 @@ Aplicación web Full Stack para descubrir videojuegos, crear y consultar guías 
 
 ## 🚀 Stack Tecnológico
 
-| Backend | Frontend | Calidad y CI |
+| Backend | Frontend | Calidad y Entorno |
 | :---: | :---: | :---: |
 | **PHP 8.2+** | **React 19** + **TypeScript (`strict`)** | **PHPUnit 11** |
 | **Laravel 12** | **Vite 7** | **Laravel Pint** |
 | **Laravel Sanctum 4** | **React Router 7** | **ESLint 9** |
-| **SQLite** (local) / **MySQL** (prod) | **Axios** + **Tailwind CSS 4** | **GitHub Actions CI** |
+| **SQLite** (local) / **MySQL** (prod) | **Axios** + **Tailwind CSS 4** | **Docker Compose** (local) |
 
 ---
 
@@ -93,7 +93,7 @@ npm run lint
 npm run build
 ```
 
-Cada push y Pull Request ejecuta automáticamente estas comprobaciones en [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Estas comprobaciones se ejecutan en local o mediante Docker Compose antes de hacer merge a `master`.
 
 ---
 
