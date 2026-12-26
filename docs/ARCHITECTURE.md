@@ -51,7 +51,7 @@ erDiagram
 - **`users`**: `id`, `name`, `email`, `password`, `profileIcon`, `is_admin`.
 - **`games`**: `id`, `title`, `slug`, `description`, `cover_image_url`, `release_date`.
 - **`categories`** + pivote **`category_game`**.
-- **`guides`**: `id`, `game_id` (nullable, `set null`), `user_id` (`cascade`), `title`, `slug`. *(Nota: la columna histórica `content` y la tabla `achievements` fueron eliminadas.)*
+- **`guides`**: `id`, `game_id` (nullable, `set null`), `user_id` (`cascade`), `title`, `slug`, `views` (`unsignedBigInteger`, default `0`), `status` (`draft` | `published`, default `published`, indexado). *(Nota: la columna histórica `content` y la tabla `achievements` fueron eliminadas.)*
 - **`guide_sections`**: `id`, `guide_id` (`cascade`), `order`, `type` (`text` | `image` | `video`), `content`, `image_path`.
 - **`guide_user`**: tabla pivote con `is_favorite` (bool) y `progress_status` (`todo` | `completed` | `null`), unique `(user_id, guide_id)`.
 - **`comments`**: `user_id`, `guide_id`, `body`.
@@ -62,11 +62,11 @@ erDiagram
 
 - **Públicas:**
   - `POST /api/register`, `POST /api/login` *(rate-limited `throttle:10,1`)*
-  - `GET /api/games`, `GET /api/games/{game}`
+  - `GET /api/games`, `GET /api/games/{game}` *(acepta ID o slug; `index` soporta `search`, `category_id`, `sort` y devuelve `guides_count`)*
   - `GET /api/categories`, `GET /api/categories/{category}`
-  - `GET /api/guides`, `GET /api/guides/popular`, `GET /api/guides/user/{userId}`, `GET /api/guides/{guide}`
-  - `GET /api/users/{user}` *(perfil público vía `UserPublicResource`, sin email)*
-  - `GET /api/search?q=...` *(rate-limited `throttle:30,1`, `min:3`, `max:100`)*
+  - `GET /api/guides`, `GET /api/guides/popular`, `GET /api/guides/user/{userId}`, `GET /api/guides/{guide}` *(acepta ID o slug; borradores privados salvo autor/admin; vistas deduplicadas)*
+  - `GET /api/users/{user}`, `GET /api/users/{user}/stats` *(perfil público y estadísticas de creador sin email)*
+  - `GET /api/search?q=...` *(rate-limited `throttle:30,1`, `min:3`, `max:100`, solo guías publicadas)*
   - `POST /api/guides/{guide}/reports` *(alias legado: `/api/guias/{guide}/reporte`; anónimo o autenticado, `throttle:10,1`)*
 - **Autenticadas (`auth:sanctum`):**
   - `POST /api/logout`, `GET /api/me`
@@ -76,6 +76,7 @@ erDiagram
   - `POST /api/guides/{guide}/comments`, `DELETE /api/comments/{comment}`
   - `POST /api/guides/{guide}/ratings`
 - **Admin (`auth:sanctum` + `admin`):**
+  - `GET /api/admin/stats` *(KPIs globales: usuarios, juegos, guías publicadas/borradores, reportes pendientes, comentarios, valoraciones, vistas)*
   - `POST /api/admin/games`, `PUT /api/admin/games/{game}`, `DELETE /api/admin/games/{game}`
   - `GET /api/admin/guides`, `DELETE /api/admin/guides/{guide}`
   - `GET /api/admin/reports`, `GET /api/admin/reports/{reporte}`, `PUT /api/admin/reports/{reporte}` *(alias legados: `/api/admin/reportes`, `/api/admin/reportes/{reporte}`)*
@@ -147,4 +148,4 @@ Resumen rápido de las áreas críticas ya registradas como issues en `TASKS.md`
 
 - **Local:** PHP 8.2+, Composer, Node.js 18+, SQLite. *(Nota: en la estación Windows actual puede ser necesario instalar WSL/PHP/Node o usar Docker Compose — ver `ISS-030`.)*
 - **Producción:** Hostinger (`https://tguias.seligmann.es`), MySQL, almacenamiento local en `storage/app/public` expuesto vía `public/storage`.
-- **CI (objetivo `ISS-019`):** GitHub Actions ejecutando tests de backend, Pint, TypeScript check, ESLint y build de producción en cada PR/push.
+- **Verificación local/Docker:** tests de backend (`php artisan test`), Pint, TypeScript check (`npx tsc --noEmit`), ESLint y build de producción (`npm run build`) en local o con `docker compose` (`ISS-030`). *(GitHub Actions fue eliminado a petición del propietario para evitar costes de facturación.)*

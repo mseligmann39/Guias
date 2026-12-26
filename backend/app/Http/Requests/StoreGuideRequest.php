@@ -20,6 +20,7 @@ class StoreGuideRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255', 'unique:guides,title'],
             'game_id' => ['required', 'exists:games,id'],
+            'status' => ['sometimes', 'in:draft,published'],
             'sections' => ['required', 'array', 'min:1'],
             'sections.*.order' => ['required', 'integer', 'min:0'],
             'sections.*.type' => ['required', 'in:text,image,video'],

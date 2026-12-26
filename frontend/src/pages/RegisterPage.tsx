@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import MainLogo from '../components/layout/MainLogo';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { getApiErrorMessage } from '@/lib/errors';
 
 
@@ -10,6 +11,7 @@ import { getApiErrorMessage } from '@/lib/errors';
  * @returns {JSX.Element} La página de registro con su formulario
  */
 function RegisterPage() {
+  useDocumentTitle('Crear Cuenta');
   // Estados para almacenar la información del formulario
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');

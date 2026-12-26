@@ -18,7 +18,35 @@ class Guide extends Model
         'user_id',
         'title',
         'slug',
+        'status',
     ];
+
+    protected $attributes = [
+        'views' => 0,
+        'status' => 'published',
+    ];
+
+    protected $casts = [
+        'views' => 'integer',
+    ];
+
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'published');
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        if (is_numeric($value)) {
+            return $this->where('id', (int) $value)->firstOrFail();
+        }
+
+        return $this->where('slug', (string) $value)->firstOrFail();
+    }
 
     public function game(): BelongsTo
     {

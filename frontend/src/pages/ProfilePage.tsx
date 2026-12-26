@@ -1,16 +1,13 @@
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import CreatorStatsBar from '@/components/CreatorStatsBar';
 import UserGuides from '../components/UserGuides';
 import UserLists from '../components/UserList';
 
-/**
- * Componente de la página de perfil del usuario.
- * Muestra la información del usuario y sus guías.
- */
 function ProfilePage() {
-  // Obtenemos el objeto 'user' y el estado 'loading' del contexto de autenticación.
-  // 'userLoading' indica si el contexto de autenticación está cargando la información del usuario.
   const { user, loading: userLoading } = useAuth();
+  useDocumentTitle(user ? `Perfil de ${user.name}` : 'Mi Perfil');
 
   if (userLoading) {
     return (
@@ -60,6 +57,8 @@ function ProfilePage() {
             </div>
           </div>
         </section>
+
+        <CreatorStatsBar userId={user.id} />
 
         <div className="space-y-8">
           <UserLists />

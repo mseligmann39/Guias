@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+    command: >
+      sh -c "
+        if [ ! -f .env ]; then cp .env.example .env; fi &&
+        if [ ! -d vendor ]; then composer install --no-interaction; fi &&
+        if ! grep -q '^APP_KEY=base64:' .env; then php artisan key:generate; fi &&
+        mkdir -p database &&
+        touch database/database.sqlite &&
+        php artisan migrate --force &&
+        php artisan storage:link || true &&
+        php artisan serve --host=0.0.0.0 --port=8000
+      "
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api
+    depends_on:
+      - backend
+    command: >
+      sh -c "
+        if [ ! -d node_modules ]; then npm ci; fi &&
+        npm run dev -- --host 0.0.0.0
+      "

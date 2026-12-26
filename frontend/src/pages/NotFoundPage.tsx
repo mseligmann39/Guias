@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 const NotFoundPage: React.FC = () => {
+  useDocumentTitle('Página no encontrada');
+
   return (
     <main className="max-w-2xl mx-auto px-6 py-20 text-center">
       <p className="text-6xl font-bold text-[var(--color-primary)] mb-4">404</p>

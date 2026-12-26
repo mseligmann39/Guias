@@ -3,7 +3,9 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { getGuidesByUserId, getPublicUser } from '../context/api';
 import { buildStorageUrl } from '@/config';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { getApiErrorMessage } from '@/lib/errors';
+import CreatorStatsBar from '@/components/CreatorStatsBar';
 import GuideList from '../components/GuideList';
 import type { Guide, PublicUser } from '@/types';
 
@@ -35,6 +37,8 @@ function UserPublicProfile() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useDocumentTitle(profileUser ? `Perfil de ${profileUser.name}` : 'Perfil de usuario');
 
   useEffect(() => {
     if (!userId) return;
@@ -125,6 +129,8 @@ function UserPublicProfile() {
           Perfil de {displayName}
         </h1>
       </div>
+
+      {profileUser && <CreatorStatsBar userId={profileUser.id} />}
 
       <section className="mt-8">
         <h2 className="text-2xl font-semibold text-[var(--color-primary)] mb-6 pb-2 border-b border-[var(--color-accent)]">

@@ -60,12 +60,13 @@ Este documento registra las decisiones arquitectónicas relevantes de **TGuias**
 
 ---
 
-## ADR-006 — Estrategia de Testing y CI/CD
-- **Estado:** `Aceptada` (2026-12-25)
-- **Contexto:** Solo existían tests de autenticación por defecto de Breeze. No había tests de lógica de negocio ni pipeline automático, y la estación Windows actual no tiene PHP/Node instalados nativamente.
+## ADR-006 — Estrategia de Testing y verificación local/Docker
+- **Estado:** `Aceptada` (actualizada 2026-12-26)
+- **Contexto:** Solo existían tests de autenticación por defecto de Breeze. Inicialmente se añadió un workflow de GitHub Actions (`ISS-019`), pero la cuenta quedó bloqueada por facturación y el propietario prefiere no usar ni pagar GitHub Actions.
 - **Decisión:**
-  - Cada bugfix de Fase 1 incluye tests de regresión en PHPUnit (`GuideImageSecurityTest`, `PhaseOneRegressionTest`, `AuthenticationTest`, `RegistrationTest`).
-  - Se adelanta GitHub Actions (`.github/workflows/ci.yml`, `ISS-019`) a la Fase 1 para validar `php artisan test`, `tsc --noEmit`, `eslint` y `vite build` en cada push/PR (y Pint en modo informativo hasta completar el saneamiento de Fase 2).
+  - Mantener la suite de tests en PHPUnit (`GuideImageSecurityTest`, `PhaseOneRegressionTest`, `GuideCrudAndPolicyTest`, `CommunityFeaturesTest`, `AdminAndReportsTest`, `PhaseThreeFeaturesTest`, `AuthenticationTest`, `RegistrationTest`).
+  - Eliminar `.github/workflows/ci.yml` para evitar costes y alertas de facturación en GitHub.
+  - Ejecutar `php artisan test`, `pint`, `tsc --noEmit`, `eslint` y `vite build` en local o mediante el entorno Docker Compose (`ISS-030`).
 
 ---
 

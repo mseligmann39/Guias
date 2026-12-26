@@ -75,14 +75,22 @@ function UserGuides() {
               className="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-[#1e1e1e] rounded-lg border border-[#3a3a3a]"
             >
               <div>
-                <Link
-                  to={`/guides/${guide.id}`}
-                  className="text-[var(--color-primary)] hover:underline text-lg font-medium block mb-1"
-                >
-                  {guide.title}
-                </Link>
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <Link
+                    to={`/guides/${guide.slug || guide.id}`}
+                    className="text-[var(--color-primary)] hover:underline text-lg font-medium"
+                  >
+                    {guide.title}
+                  </Link>
+                  {guide.status === 'draft' && (
+                    <span className="px-2 py-0.5 text-xs font-semibold rounded bg-amber-900/50 border border-amber-600 text-amber-200">
+                      Borrador
+                    </span>
+                  )}
+                </div>
                 <p className="text-sm text-[var(--color-text-secondary)]">
                   Para {guide.game?.title || 'Juego no encontrado'}
+                  {typeof guide.views === 'number' ? ` • ${guide.views} ${guide.views === 1 ? 'vista' : 'vistas'}` : ''}
                 </p>
               </div>
 

@@ -18,7 +18,7 @@
   --color-bg: #1A1A1A;
   --color-bg-secondary: #262626;
   --color-text-primary: #FFFFFF;
-  --color-text-secondary: #CCCCCC;
+  --color-text-secondary: #D4D4D4;
   --color-accent: #660000;
   --color-accent-hover: #8B0000;
   --color-border: #3A3A3A;
@@ -37,6 +37,11 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-heading);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Estilos tipográficos para contenido Markdown de guías */

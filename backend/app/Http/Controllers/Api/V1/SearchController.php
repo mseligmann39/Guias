@@ -29,7 +29,8 @@ class SearchController extends Controller
             ->limit(5)
             ->get();
 
-        $guides = Guide::where('title', 'LIKE', $searchTerm)
+        $guides = Guide::published()
+            ->where('title', 'LIKE', $searchTerm)
             ->select('id', 'title', 'slug', 'game_id')
             ->with('game:id,title')
             ->limit(5)

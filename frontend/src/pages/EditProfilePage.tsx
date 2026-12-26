@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../context/api';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { getApiErrorMessage } from '@/lib/errors';
 
 const AVAILABLE_ICONS = [
@@ -10,6 +11,7 @@ const AVAILABLE_ICONS = [
 ];
 
 function EditProfilePage() {
+  useDocumentTitle('Editar Perfil');
   const { user, refreshUser } = useAuth();
   const [formData, setFormData] = useState({
     name: user?.name || '',

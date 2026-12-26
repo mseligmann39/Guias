@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Api\Admin\GuideController as AdminGuideController;
 use App\Http\Controllers\Api\Admin\ReporteGuiaController as AdminReporteGuiaController;
+use App\Http\Controllers\Api\Admin\StatsController as AdminStatsController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\AuthController as ApiAuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
@@ -28,6 +29,7 @@ Route::apiResource('categories', CategoryController::class)->only(['index', 'sho
 Route::get('/guides/user/{userId}', [GuideController::class, 'guidesByUser']);
 Route::get('/guides/popular', [GuideController::class, 'popular']);
 Route::apiResource('guides', GuideController::class)->only(['index', 'show']);
+Route::get('/users/{user}/stats', [UserController::class, 'stats']);
 Route::get('/users/{user}', [UserController::class, 'show']);
 
 // Guide reporting (supports anonymous or authenticated reports, rate-limited)
@@ -57,6 +59,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Admin routes
 Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::get('/stats', [AdminStatsController::class, 'index']);
+
     Route::post('/games', [AdminGameController::class, 'store']);
     Route::put('/games/{game}', [AdminGameController::class, 'update']);
     Route::delete('/games/{game}', [AdminGameController::class, 'destroy']);

@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { postComment } from "../context/api";
+import { useState } from 'react';
+import { postComment } from '../context/api';
+import { getApiErrorMessage } from '@/lib/errors';
 
 interface CommentInputProps {
   guideId: string | number;
-  onCommentPosted?: () => void; // Optional callback after successful comment
+  onCommentPosted?: () => void;
 }
 
 const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted }) => {
@@ -13,7 +14,7 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     if (!comment.trim()) {
       setError('El comentario no puede estar vacío');
       return;
@@ -28,9 +29,8 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
       if (onCommentPosted) {
         onCommentPosted();
       }
-    } catch (err) {
-      console.error('Error al publicar el comentario:', err);
-      setError('Error al publicar el comentario. Inténtalo de nuevo.');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Error al publicar el comentario. Inténtalo de nuevo.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -39,9 +39,12 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
   return (
     <form onSubmit={handleSubmit} className="mt-6">
       <div className="mb-4">
-        <h3 className="text-lg font-medium text-[var(--color-text-primary)] mb-2">Deja un comentario</h3>
+        <label htmlFor="comment-body" className="block text-lg font-medium text-[var(--color-text-primary)] mb-2">
+          Deja un comentario
+        </label>
         <textarea
-          className="w-full bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] border border-[var(--color-border)] rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-colors min-h-[100px] resize-none"
+          id="comment-body"
+          className="w-full bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)] border border-[var(--color-border)] rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-colors min-h-[100px] resize-none"
           placeholder="Escribe tu comentario..."
           value={comment}
           onChange={(e) => {
@@ -52,10 +55,10 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
       </div>
       <div className="flex flex-col space-y-2">
         {error && <div className="text-red-400 text-sm">{error}</div>}
-        <button 
+        <button
           className={`bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-text-primary)] font-medium py-2 px-4 rounded-lg transition-colors ${
             isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
-          }`} 
+          }`}
           type="submit"
           disabled={isSubmitting}
         >
@@ -67,3 +70,4 @@ const CommentInput: React.FC<CommentInputProps> = ({ guideId, onCommentPosted })
 };
 
 export default CommentInput;
+
